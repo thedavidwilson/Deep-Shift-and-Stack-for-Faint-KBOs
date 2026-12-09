@@ -196,13 +196,24 @@ def run_pilot_search(
     min_clipped_snr: float = 5.5,
     max_cutouts: int = 20,
     run_vetting: bool = False,
+    mode: str = "kbo",
 ) -> pd.DataFrame:
     """Run WCS-aligned shift-and-stack on a downloaded DECam pilot manifest."""
     cube = load_and_align_sequence(manifest_path, crop_box=crop_box)
-    valid_frac = float(np.mean(np.isfinite(cube.images)))
+    # For fast-moving MBAs, cap baseline to 15 frames (~0.6 hr) so velocity-grid
+    # spacing stays sub-FWHM and objects do not cross off the CCD edge.
+    images = cube.images
+    variances = cube.variances
+    times_hours = cube.times_hours
+    if mode == "mba" and images.shape[0] > 15:
+        images = images[:15]
+        variances = variances[:15]
+        times_hours = times_hours[:15]
+
+    valid_frac = float(np.mean(np.isfinite(images)))
     print(
-        f"Aligned {len(cube.kept_stems)} frames (dropped {len(cube.dropped_stems)}: {cube.dropped_stems}), "
-        f"shape={cube.images.shape}, unmasked={valid_frac:.3f}, span={cube.times_hours[-1]:.2f} hr, "
+        f"Aligned {images.shape[0]} frames (mode={mode}, dropped {len(cube.dropped_stems)}: {cube.dropped_stems}), "
+        f"shape={images.shape}, unmasked={valid_frac:.3f}, span={times_hours[-1]:.2f} hr, "
         f"FWHM={cube.fwhm_pix:.2f} px, MAGZERO={cube.magzero:.2f}",
         flush=True,
     )
@@ -210,36 +221,39 @@ def run_pilot_search(
     psf_size = int(max(11, 2 * round(cube.fwhm_pix * 1.5) + 1))
     psf = gaussian_psf(fwhm_pix=cube.fwhm_pix, size=psf_size)
 
+    if mode == "mba":
+        grid_kwargs = dict(
+            min_rate_arcsec_hr=24.0,
+            max_rate_arcsec_hr=46.0,
+            rate_step_arcsec_hr=2.0,
+            half_angle_deg=12.0,
+            angle_step_deg=4.0,
+        )
+    else:
+        grid_kwargs = dict(
+            min_rate_arcsec_hr=1.5,
+            max_rate_arcsec_hr=5.0,
+            rate_step_arcsec_hr=0.7,
+            half_angle_deg=15.0,
+            angle_step_deg=15.0,
+        )
+
     sci_grid = build_ecliptic_wcs_velocity_grid(
-        cube.ref_wcs,
-        cube.images.shape[1:],
-        min_rate_arcsec_hr=1.5,
-        max_rate_arcsec_hr=5.0,
-        rate_step_arcsec_hr=0.7,
-        half_angle_deg=15.0,
-        angle_step_deg=15.0,
-        null_control=False,
+        cube.ref_wcs, images.shape[1:], null_control=False, **grid_kwargs
     )
     null_grid = build_ecliptic_wcs_velocity_grid(
-        cube.ref_wcs,
-        cube.images.shape[1:],
-        min_rate_arcsec_hr=1.5,
-        max_rate_arcsec_hr=5.0,
-        rate_step_arcsec_hr=0.7,
-        half_angle_deg=15.0,
-        angle_step_deg=15.0,
-        null_control=True,
+        cube.ref_wcs, images.shape[1:], null_control=True, **grid_kwargs
     )
 
     # Real-sky synthetic injection-recovery check
     inj_results = _run_real_sky_injection_check(
-        cube.images, cube.variances, cube.times_hours, psf, sci_grid, cube.magzero, cutout_dir
+        images, variances, times_hours, psf, sci_grid, cube.magzero, cutout_dir
     )
     inj_df = pd.DataFrame(inj_results)
-    inj_df.to_csv(out_csv.with_name("pilot_injection_recovery.csv"), index=False)
+    inj_df.to_csv(out_csv.with_name(f"{out_csv.stem}_injection_recovery.csv"), index=False)
     print(
         f"Real-sky injection recovery: {int(inj_df['recovered'].sum())}/{len(inj_df)} recovered "
-        f"(VR={inj_df['injected_mag_vr'].tolist()}, S/N={[round(x, 1) if np.isfinite(x) else None for x in inj_df['recovered_snr']]})",
+        f"(VR={[round(x, 2) for x in inj_df['injected_mag_vr']]}, S/N={[round(x, 1) if np.isfinite(x) else None for x in inj_df['recovered_snr']]})",
         flush=True,
     )
 
@@ -249,9 +263,9 @@ def run_pilot_search(
     )
 
     sci_cands = search_velocity_grid(
-        cube.images,
-        cube.variances,
-        cube.times_hours,
+        images,
+        variances,
+        times_hours,
         psf,
         sci_grid,
         snr_threshold=snr_threshold,
@@ -259,9 +273,9 @@ def run_pilot_search(
         is_null_control=False,
     )
     null_cands = search_velocity_grid(
-        cube.images,
-        cube.variances,
-        cube.times_hours,
+        images,
+        variances,
+        times_hours,
         psf,
         null_grid,
         snr_threshold=snr_threshold,
@@ -284,8 +298,8 @@ def run_pilot_search(
         stamp_path = ""
         if idx < max_cutouts:
             stamps = extract_shifted_cutouts(
-                cube.images,
-                cube.times_hours,
+                images,
+                times_hours,
                 c.x0_pix,
                 c.y0_pix,
                 c.vx_pix_per_hr,
@@ -422,6 +436,12 @@ def main() -> None:
         help="Directory for rendered candidate cutout PNGs.",
     )
     parser.add_argument(
+        "--mode",
+        choices=["kbo", "mba"],
+        default="kbo",
+        help="Velocity cone preset: 'kbo' (1.5-5 arcsec/hr) or 'mba' (24-46 arcsec/hr).",
+    )
+    parser.add_argument(
         "--vet",
         action="store_true",
         help="Run gemini-embedding-2 + gemini-decision-1 vetting on surviving cutouts.",
@@ -440,6 +460,7 @@ def main() -> None:
             out_csv=out_csv,
             cutout_dir=args.cutout_dir,
             run_vetting=args.vet,
+            mode=args.mode,
         )
         if not df.empty:
             cols = [

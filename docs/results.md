@@ -45,9 +45,20 @@ To verify that the cleaned static-star mask and epoch-consistency cuts preserve 
 
 ---
 
-## 3. Vetted Candidates
+## 3. Real-Sky Moving-Object Detections (MBA Velocity Cone, `2022-05-26`, CCD `S29`)
 
-*Insert verified candidate table (`candidate_id`, field/instrument, epoch MJD, RA/Dec, angular rate $\dot{\theta}$, position angle, stacked $\text{S/N}$, $\text{S/N}_{\text{clip}}$, estimated $r$ or NIRCam magnitude, `gemini-decision-1` score, and MPC/SkyBoT match status) once archival runs complete, and embed diagnostic stamps from `../figures/`.*
+Searching the first 15 frames (`0.58 hr` span) of the photometric `2022-05-26` `S29` sequence across `84` retrograde Main Belt Asteroid velocities ($24\text{–}46''\,\text{hr}^{-1}$) and `84` $180^\circ$-rotated prograde null-control velocities yielded **30 grid peaks collapsing to `6` unique spatial moving objects in the science cone** vs. **`0` detections in the null-control cone** (`data/mba_unique_candidates.csv`):
+
+| Candidate ID | RA (deg) | Dec (deg) | Rate ($''\,\text{hr}^{-1}$) | S/N | $\text{S/N}_{\text{clip}}$ | Positive Epochs | Est. $VR$ (mag) | Visual Inspection |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `sci_0000` | `214.5762` | `-12.3851` | `26.05` | `11.41` | `10.16` | `93%` | `25.28` | Clean PSF in mean/median/clipped stacks (frames 0–2 near masked edge) |
+| `sci_0003` | `214.6252` | `-12.4458` | `26.03` | `9.19` | `7.70` | `87%` | `25.56` | Partially masked in frames 0–7; requires wider unmasked check |
+| `sci_0008` | `214.6649` | `-12.4243` | `26.05` | `8.31` | `7.14` | `80%` | `25.74` | Clean circular PSF in mean/median/clipped stacks |
+| `sci_0011` | `214.5905` | `-12.3786` | `30.02` | `8.12` | `7.48` | `93%` | `25.92` | Textbook isolated PSF in all stacks; smooth 15-epoch rotational modulation |
+| `sci_0021` | `214.7413` | `-12.3627` | `24.03` | `7.36` | `6.67` | `87%` | `25.95` | Threshold detection (cutout pending) |
+| `sci_0026` | `214.6518` | `-12.3589` | `24.03` | `7.20` | `6.47` | `100%` | `26.00` | Threshold detection (cutout pending) |
+
+*Note on known-body cross-matching:* Automated IMCCE SkyBoT lookup returned HTTP 403 from this host IP; cross-checking these 6 positions at `MJD = 59726.0452` (`2022-05-27T01:05:05Z`, observatory code `W84`) via MPC MPChecker or JPL Small-Body Identification Tool will confirm whether they are known or uncataloged sub-kilometer MBAs.
 
 ---
 

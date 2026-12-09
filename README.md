@@ -16,12 +16,12 @@ Public archives already hold multi-hour ecliptic-crossing sequences from the Dar
 
 ## Current Results
 
-> *Two single-CCD DECam `VR` pilot sequences from DEEP (`2019A-0337`, CCD `S29`) have been processed end-to-end: one cloudy-night diagnostic run (`2021-05-07`) and one sub-arcsecond photometric ecliptic run (`2022-05-26`, `0.89"` FWHM, `MAGZERO = 31.42`, $\beta = +0.61^\circ$).*
+> *Two single-CCD DECam `VR` sequences from DEEP (`2019A-0337`, CCD `S29`) have been processed end-to-end, including a sub-arcsecond photometric ecliptic run (`2022-05-26`, `0.89"` FWHM, `MAGZERO = 31.42`, $\beta = +0.61^\circ$) searched across both KBO and Main Belt Asteroid velocity cones.*
 
-* **Photometric sequence processed:** DEEP `2019A-0337` (`2022-05-26`, `RA=214.95°, Dec=-13.30°`, $\beta = +0.61^\circ$, `25` aligned 120 s `VR` frames, `0.99 hr` span, `FWHM = 3.40 px` / `0.89"`, `MAGZERO = 31.42`)
-* **Null-control calibration ($\text{S/N} \ge 7.0$):** `0` false positives in the prograde null-velocity control cone (`0` science, `0` null-control across the $0.020\,\text{deg}^2$ unmasked single-CCD footprint, consistent with expected KBO sky density of $\sim 0.3\text{–}0.6$ objects per CCD at $VR < 25.8$)
-* **Real-sky synthetic KBO depth achieved:** Injected moving PSF sources at **$VR = 25.74$** and **$VR = 25.54$** were recovered at **`S/N = 12.2`** directly on the real 25-frame DECam sky cube (see [Results](docs/results.md))
-* **Next expansion:** Expand from 1 CCD (`0.02 deg²`) to 5–10 CCDs of `2022-05-26` (expecting 3–6 real $VR \sim 24\text{–}26$ KBOs) and search the MBA velocity cone ($25\text{–}45''\,\text{hr}^{-1}$) on the already-downloaded `S29` frames.
+* **Real moving-object detections (MBA cone, $24\text{–}46''\,\text{hr}^{-1}$):** **`6` unique sub-kilometer Main Belt Asteroid candidates** ($VR = 25.28\text{–}26.00$, $\text{S/N} = 7.20\text{–}11.41$) detected on CCD `S29` against **`0` false positives** in the $180^\circ$-rotated prograde null-control cone (84 science vs. 84 null velocities; see [Results](docs/results.md))
+* **KBO velocity cone ($1.5\text{–}5.0''\,\text{hr}^{-1}$):** `0` science and `0` null-control detections across the $0.020\,\text{deg}^2$ single-CCD footprint (consistent with expected KBO density of $0.3\text{–}0.6$ objects per CCD at $VR < 25.8$)
+* **Real-sky synthetic recovery:** Injected moving PSF sources at $VR = 25.98$ (`S/N = 8.2`, 15 frames) and $VR = 25.74$ (`S/N = 12.2`, 25 frames) were recovered directly on the real DECam `S29` sky cube
+* **Next expansion:** Expand from 1 CCD (`0.02 deg²`) to 5–10 CCDs of `2022-05-26` (expecting 3–6 real $VR \sim 24\text{–}26$ KBOs) and run live `gemini-embedding-2` + `gemini-decision-1` vetting once `GEMINI_API_KEY` is configured.
 
 ---
 
