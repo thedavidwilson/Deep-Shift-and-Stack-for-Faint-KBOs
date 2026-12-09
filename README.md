@@ -16,12 +16,12 @@ Public archives already hold multi-hour ecliptic-crossing sequences from the Dar
 
 ## Current Results
 
-> *This repository currently provides the verified research scaffold, archive query builders, matched-filter shift-and-stack engine, multimodal vetting interface, and offline synthetic injection-recovery tests. Real-sky archive runs have not yet been executed; all observed counts below remain TBD until public FITS sequences are processed.*
+> *Pilot run completed on 1 single-CCD DECam `VR` sequence from DEEP (`2019A-0337`, 2021-05-07, CCD `S29`, $\beta = +2.32^\circ$). Full photometric-night multi-CCD runs and live Gemini API vetting (requires `GEMINI_API_KEY`) are queued next.*
 
-* **Public fields targeted:** *TBD* (1–3 ecliptic-crossing DECam and JWST NIRCam sequences)
-* **Exposures stacked per sequence:** *TBD* (target: 15–40 consecutive exposures)
-* **Threshold-crossing peaks ($\text{S/N} > 7$):** *TBD* (science cone vs. prograde null-velocity control cone)
-* **Vetted KBO / MBA candidates:** *TBD* (see [Results](docs/results.md))
+* **Pilot field processed:** DEEP `2019A-0337` (2021-05-07, `RA=218.95°, Dec=-12.81°`, $\beta = +2.32^\circ$, CCD `S29`)
+* **Exposures stacked:** `19` aligned 120 s `VR` frames (`0.79 hr` span; 1 outlier pointing dropped automatically)
+* **Null-control calibration ($\text{S/N} \ge 7.0$):** Tightening static-star masking (`5σ` + `3.5σ` temporal scatter, 8 px dilation) and epoch consistency (`pos_epoch_frac >= 0.65`, `median_epoch_snr >= 0.90`) reduced false-positive dipoles from `135` to `0` (`0` science, `0` null-control; mid-sequence clouds dropped `MAGZERO` from `28.8` to `25.2` on this night)
+* **Real-sky synthetic KBO recovery:** `3/3` injected moving PSF sources recovered at single-frame $\text{S/N} \ge 2.0$ (`S/N = 9.21, 11.15, 13.07`; see [Results](docs/results.md))
 
 ---
 

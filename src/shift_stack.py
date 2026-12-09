@@ -7,8 +7,11 @@ from typing import Literal
 
 import astropy.constants as const
 import astropy.units as u
+from astropy.coordinates import GeocentricTrueEcliptic, SkyCoord
+from astropy.wcs import WCS
 import numpy as np
-from scipy.ndimage import correlate, shift as ndimage_shift
+from scipy.ndimage import maximum_filter, shift as ndimage_shift
+from scipy.signal import fftconvolve
 
 try:
     import jax
@@ -35,6 +38,8 @@ class ShiftStackCandidate:
     flux_err: float
     n_valid_frames: int
     is_null_control: bool = False
+    pos_epoch_frac: float = float("nan")
+    median_epoch_snr: float = float("nan")
 
 
 def opposition_angular_rate_arcsec_per_hr(distance_au: np.ndarray | float) -> np.ndarray:
@@ -99,6 +104,86 @@ def build_velocity_grid(
     return np.asarray(grid, dtype=float)
 
 
+def build_ecliptic_wcs_velocity_grid(
+    ref_wcs: WCS,
+    image_shape: tuple[int, int],
+    min_rate_arcsec_hr: float = 1.5,
+    max_rate_arcsec_hr: float = 5.0,
+    rate_step_arcsec_hr: float = 0.5,
+    half_angle_deg: float = 20.0,
+    angle_step_deg: float = 10.0,
+    null_control: bool = False,
+) -> np.ndarray:
+    """Build a WCS-accurate ecliptic retrograde (or prograde null-control) velocity grid.
+
+    Uses ``GeocentricTrueEcliptic`` and ``ref_wcs`` at the image center so arbitrary
+    CCD rotations and axis parities (such as DECam's 90-degree rotated CD matrix)
+    are handled without manual sign assumptions.
+    """
+    height, width = image_shape
+    xc, yc = width / 2.0, height / 2.0
+    c0_icrs = ref_wcs.pixel_to_world(xc, yc)
+    c0_ecl = c0_icrs.transform_to(GeocentricTrueEcliptic())
+    cos_lat = float(np.cos(c0_ecl.lat.to_value(u.rad)))
+
+    rates = np.arange(
+        min_rate_arcsec_hr,
+        max_rate_arcsec_hr + 0.5 * rate_step_arcsec_hr,
+        rate_step_arcsec_hr,
+        dtype=float,
+    )
+    center_angle_deg = 0.0 if null_control else 180.0
+    angles_deg = np.arange(
+        center_angle_deg - half_angle_deg,
+        center_angle_deg + half_angle_deg + 0.5 * angle_step_deg,
+        angle_step_deg,
+        dtype=float,
+    )
+
+    grid: list[tuple[float, float]] = []
+    for rate_as_hr in rates:
+        for ang_deg in angles_deg:
+            ang_rad = np.deg2rad(ang_deg)
+            d_lon_as = (rate_as_hr * np.cos(ang_rad)) / max(cos_lat, 1e-6)
+            d_lat_as = rate_as_hr * np.sin(ang_rad)
+            c1_ecl = SkyCoord(
+                lon=c0_ecl.lon + d_lon_as * u.arcsec,
+                lat=c0_ecl.lat + d_lat_as * u.arcsec,
+                frame=GeocentricTrueEcliptic(),
+            )
+            c1_icrs = c1_ecl.transform_to(c0_icrs.frame)
+            x1, y1 = ref_wcs.world_to_pixel(c1_icrs)
+            grid.append((float(x1 - xc), float(y1 - yc)))
+
+    return np.asarray(grid, dtype=float)
+
+
+def cluster_candidates_4d(
+    candidates: list[ShiftStackCandidate],
+    pos_tol_pix: float = 6.0,
+    vel_tol_pix_hr: float = 4.0,
+) -> list[ShiftStackCandidate]:
+    """Collapse neighboring spatial and velocity-grid peaks via 4D greedy NMS."""
+    ordered = sorted(candidates, key=lambda c: c.snr, reverse=True)
+    kept: list[ShiftStackCandidate] = []
+    for cand in ordered:
+        duplicate = False
+        for prev in kept:
+            dpos = float(np.hypot(cand.x0_pix - prev.x0_pix, cand.y0_pix - prev.y0_pix))
+            dvel = float(
+                np.hypot(
+                    cand.vx_pix_per_hr - prev.vx_pix_per_hr,
+                    cand.vy_pix_per_hr - prev.vy_pix_per_hr,
+                )
+            )
+            if dpos <= pos_tol_pix and dvel <= vel_tol_pix_hr:
+                duplicate = True
+                break
+        if not duplicate:
+            kept.append(cand)
+    return kept
+
+
 def gaussian_psf(fwhm_pix: float, size: int = 11) -> np.ndarray:
     """Create a unit-sum 2D circular Gaussian PSF kernel."""
     if size % 2 == 0 or size < 3:
@@ -139,13 +224,54 @@ def compute_matched_filter_maps(
     phi = np.empty((n_frames, height, width), dtype=float)
     valid = np.isfinite(images) & np.isfinite(variances) & (variances > 0.0)
 
+    psf_flip = psf_norm[::-1, ::-1]
+    psf_sq_flip = psf_sq[::-1, ::-1]
+
     for i in range(n_frames):
         inv_var = np.where(valid[i], 1.0 / np.where(valid[i], variances[i], 1.0), 0.0)
         weighted_img = np.where(valid[i], images[i] * inv_var, 0.0)
-        psi[i] = correlate(weighted_img, psf_norm, mode="constant", cval=0.0)
-        phi[i] = correlate(inv_var, psf_sq, mode="constant", cval=0.0)
+        psi[i] = fftconvolve(weighted_img, psf_flip, mode="same")
+        phi[i] = np.maximum(fftconvolve(inv_var, psf_sq_flip, mode="same"), 0.0)
 
     return psi, phi, valid
+
+
+def _shift_2d_integer_zero(arr: np.ndarray, dy: int, dx: int) -> np.ndarray:
+    """Shift a 2D array by integer ``(dy, dx)`` with zero padding."""
+    h, w = arr.shape
+    out = np.zeros_like(arr)
+    y_dst_lo = max(0, dy)
+    y_dst_hi = min(h, h + dy)
+    x_dst_lo = max(0, dx)
+    x_dst_hi = min(w, w + dx)
+    if y_dst_lo >= y_dst_hi or x_dst_lo >= x_dst_hi:
+        return out
+    out[y_dst_lo:y_dst_hi, x_dst_lo:x_dst_hi] = arr[
+        y_dst_lo - dy : y_dst_hi - dy, x_dst_lo - dx : x_dst_hi - dx
+    ]
+    return out
+
+
+def _bilinear_shift_numpy(arr: np.ndarray, dy: float, dx: float) -> np.ndarray:
+    """Fast exact bilinear 2D shift by ``(dy, dx)`` with zero padding."""
+    iy = int(np.floor(dy))
+    ix = int(np.floor(dx))
+    fy = float(dy - iy)
+    fx = float(dx - ix)
+
+    w00 = np.float32((1.0 - fy) * (1.0 - fx))
+    w01 = np.float32((1.0 - fy) * fx)
+    w10 = np.float32(fy * (1.0 - fx))
+    w11 = np.float32(fy * fx)
+
+    out = w00 * _shift_2d_integer_zero(arr, iy, ix)
+    if w01 != 0.0:
+        out += w01 * _shift_2d_integer_zero(arr, iy, ix + 1)
+    if w10 != 0.0:
+        out += w10 * _shift_2d_integer_zero(arr, iy + 1, ix)
+    if w11 != 0.0:
+        out += w11 * _shift_2d_integer_zero(arr, iy + 1, ix + 1)
+    return out
 
 
 def _shift_stack_single_velocity_numpy(
@@ -157,50 +283,54 @@ def _shift_stack_single_velocity_numpy(
     vy_pix_hr: float,
     min_valid_frames: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Shift and coadd matched-filter maps for one trial velocity (NumPy/SciPy)."""
+    """Shift and coadd matched-filter maps for one trial velocity (fast float32 NumPy)."""
     n_frames, height, width = psi.shape
-    psi_frames = np.empty((n_frames, height, width), dtype=float)
-    phi_frames = np.empty((n_frames, height, width), dtype=float)
-    valid_count = np.zeros((height, width), dtype=int)
+    psi_f = np.asarray(psi, dtype=np.float32)
+    phi_f = np.asarray(phi, dtype=np.float32)
+    valid_u8 = np.asarray(valid, dtype=np.uint8)
+
+    psi_sum = np.zeros((height, width), dtype=np.float32)
+    phi_sum = np.zeros((height, width), dtype=np.float32)
+    valid_count = np.zeros((height, width), dtype=np.int16)
+
+    # Track the single highest-psi frame per pixel on the fly for O(1) memory leave-one-out
+    max_psi = np.full((height, width), -np.inf, dtype=np.float32)
+    phi_at_max = np.zeros((height, width), dtype=np.float32)
 
     for i in range(n_frames):
         # Source at (x0 + vx*dt, y0 + vy*dt) in frame i must be shifted by (-dy, -dx)
         # so it aligns with (x0, y0) in frame 0.
         dx = float(vx_pix_hr * dt_hours[i])
         dy = float(vy_pix_hr * dt_hours[i])
-        psi_frames[i] = ndimage_shift(
-            psi[i], shift=(-dy, -dx), order=1, mode="constant", cval=0.0
-        )
-        phi_frames[i] = ndimage_shift(
-            phi[i], shift=(-dy, -dx), order=1, mode="constant", cval=0.0
-        )
-        shifted_valid = ndimage_shift(
-            valid[i].astype(float), shift=(-dy, -dx), order=0, mode="constant", cval=0.0
-        )
-        valid_count += shifted_valid > 0.5
+        ps = _bilinear_shift_numpy(psi_f[i], -dy, -dx)
+        fs = _bilinear_shift_numpy(phi_f[i], -dy, -dx)
+        vs = _shift_2d_integer_zero(valid_u8[i], int(round(-dy)), int(round(-dx)))
 
-    psi_sum = np.sum(psi_frames, axis=0)
-    phi_sum = np.sum(phi_frames, axis=0)
+        psi_sum += ps
+        phi_sum += fs
+        valid_count += vs
+
+        better = ps > max_psi
+        max_psi = np.where(better, ps, max_psi)
+        phi_at_max = np.where(better, fs, phi_at_max)
 
     good = (phi_sum > 0.0) & (valid_count >= min_valid_frames)
-    snr = np.where(good, psi_sum / np.sqrt(np.where(good, phi_sum, 1.0)), np.nan)
-    flux = np.where(good, psi_sum / np.where(good, phi_sum, 1.0), np.nan)
-    flux_err = np.where(good, 1.0 / np.sqrt(np.where(good, phi_sum, 1.0)), np.nan)
+    safe_phi = np.where(good, phi_sum, 1.0)
+    snr = np.where(good, psi_sum / np.sqrt(safe_phi), np.nan).astype(float)
+    flux = np.where(good, psi_sum / safe_phi, np.nan).astype(float)
+    flux_err = np.where(good, 1.0 / np.sqrt(safe_phi), np.nan).astype(float)
 
-    # Leave-one-out (drop max-psi frame) S/N to reject single-frame cosmic-ray spikes.
     if n_frames > min_valid_frames:
-        max_idx = np.argmax(psi_frames, axis=0)
-        yy, xx = np.ogrid[:height, :width]
-        psi_loo = psi_sum - psi_frames[max_idx, yy, xx]
-        phi_loo = phi_sum - phi_frames[max_idx, yy, xx]
+        psi_loo = psi_sum - max_psi
+        phi_loo = phi_sum - phi_at_max
         good_loo = (phi_loo > 0.0) & (valid_count - 1 >= min_valid_frames)
         clipped_snr = np.where(
             good_loo, psi_loo / np.sqrt(np.where(good_loo, phi_loo, 1.0)), np.nan
-        )
+        ).astype(float)
     else:
         clipped_snr = snr.copy()
 
-    return snr, clipped_snr, flux, flux_err, valid_count
+    return snr, clipped_snr, flux, flux_err, valid_count.astype(int)
 
 
 def _bilinear_shift_jax(image: "jnp.ndarray", dy: float, dx: float) -> "jnp.ndarray":
@@ -294,6 +424,31 @@ def _shift_stack_single_velocity_jax(
     )
 
 
+def _compute_epoch_consistency(
+    psi: np.ndarray,
+    phi: np.ndarray,
+    dt_hours: np.ndarray,
+    x0_pix: float,
+    y0_pix: float,
+    vx_pix_hr: float,
+    vy_pix_hr: float,
+) -> tuple[float, float]:
+    """Compute fraction of positive-flux epochs and median per-epoch matched-filter S/N."""
+    n_frames, height, width = psi.shape
+    epoch_snrs: list[float] = []
+    for i in range(n_frames):
+        xi = int(round(x0_pix + vx_pix_hr * float(dt_hours[i])))
+        yi = int(round(y0_pix + vy_pix_hr * float(dt_hours[i])))
+        if 0 <= yi < height and 0 <= xi < width:
+            f_val = float(phi[i, yi, xi])
+            if f_val > 0.0 and np.isfinite(f_val):
+                epoch_snrs.append(float(psi[i, yi, xi]) / np.sqrt(f_val))
+    if not epoch_snrs:
+        return float("nan"), float("nan")
+    arr = np.asarray(epoch_snrs, dtype=float)
+    return float(np.mean(arr > 0.0)), float(np.median(arr))
+
+
 def search_velocity_grid(
     images: np.ndarray,
     variances: np.ndarray,
@@ -302,9 +457,13 @@ def search_velocity_grid(
     velocities_pix_hr: np.ndarray,
     snr_threshold: float = 7.0,
     min_clipped_snr: float = 5.5,
+    min_pos_epoch_frac: float = 0.65,
+    min_median_epoch_snr: float = 0.90,
     min_valid_frames: int | None = None,
     backend: Literal["auto", "jax", "numpy"] = "auto",
     is_null_control: bool = False,
+    cluster: bool = True,
+    max_peaks_per_velocity: int = 20,
 ) -> list[ShiftStackCandidate]:
     """Run matched-filter shift-and-stack across a grid of trial velocities."""
     n_frames = images.shape[0]
@@ -323,11 +482,29 @@ def search_velocity_grid(
         )
         if not np.any(np.isfinite(snr_map)):
             continue
-        peak_flat = int(np.nanargmax(snr_map))
-        y_peak, x_peak = np.unravel_index(peak_flat, snr_map.shape)
-        peak_snr = float(snr_map[y_peak, x_peak])
-        peak_clipped = float(clipped_map[y_peak, x_peak])
-        if peak_snr >= snr_threshold and np.isfinite(peak_clipped) and peak_clipped >= min_clipped_snr:
+        safe_snr = np.where(np.isfinite(snr_map), snr_map, -np.inf)
+        local_max = (safe_snr == maximum_filter(safe_snr, size=7)) & (safe_snr >= snr_threshold)
+        ys, xs = np.nonzero(local_max)
+        if ys.size == 0:
+            continue
+        order = np.argsort(safe_snr[ys, xs])[::-1][:max_peaks_per_velocity]
+        for idx in order:
+            y_peak = int(ys[idx])
+            x_peak = int(xs[idx])
+            peak_snr = float(snr_map[y_peak, x_peak])
+            peak_clipped = float(clipped_map[y_peak, x_peak])
+            if not (np.isfinite(peak_clipped) and peak_clipped >= min_clipped_snr):
+                continue
+            pos_frac, med_snr = _compute_epoch_consistency(
+                psi, phi, dt_hours, float(x_peak), float(y_peak), float(vx), float(vy)
+            )
+            if not (
+                np.isfinite(pos_frac)
+                and np.isfinite(med_snr)
+                and pos_frac >= min_pos_epoch_frac
+                and med_snr >= min_median_epoch_snr
+            ):
+                continue
             candidates.append(
                 ShiftStackCandidate(
                     x0_pix=float(x_peak),
@@ -340,10 +517,14 @@ def search_velocity_grid(
                     flux_err=float(ferr_map[y_peak, x_peak]),
                     n_valid_frames=int(count_map[y_peak, x_peak]),
                     is_null_control=is_null_control,
+                    pos_epoch_frac=pos_frac,
+                    median_epoch_snr=med_snr,
                 )
             )
 
     candidates.sort(key=lambda c: c.snr, reverse=True)
+    if cluster:
+        return cluster_candidates_4d(candidates)
     return candidates
 
 

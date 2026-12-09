@@ -4,26 +4,34 @@
 
 ---
 
-## 1. Summary of Candidate Selection
+## 1. Pilot Run Summary (DEEP `2019A-0337`, 2021-05-07, CCD `S29`)
 
-*Update this funnel after running the pipeline on downloaded DECam or JWST NIRCam FITS sequences. Do not enter placeholder numbers as observed sky counts.*
+First end-to-end real-sky pilot on 20 downloaded 120 s DECam `VR`-band exposures (`RA = 218.95°`, `Dec = -12.81°`, $\beta = +2.32^\circ$, `191 MB` total for `ooi`/`oow`/`ood` HDU 1). One exposure (`c4d_210507_005229`) was dropped automatically for a 1465 px pointing jump, leaving `19` aligned frames (`3000 × 1500` px central crop, `0.79 hr` baseline, median `FWHM = 7.11 px`).
 
 | Stage | Filter / Check | Science Cone | Null-Control Cone |
 | :--- | :--- | :--- | :--- |
-| 1. Sequence Selection | 15–40 consecutive public exposures within $\|\beta\| \le 15^\circ$ | *TBD* | *TBD* |
-| 2. Matched-Filter Stack | Peak $\text{S/N} \ge 7.0$ and leave-one-out $\text{S/N}_{\text{clip}} \ge 5.5$ | *TBD* | *TBD* |
-| 3. Embedding Triage | `gemini-embedding-2` nearest-neighbor artifact rejection | *TBD* | *TBD* |
-| 4. Decision Vetting | `gemini-decision-1` calibrated real-source score | *TBD* | *TBD* |
-| 5. Known-Body Cross-Match | SkyBoT / MPC ephemeris match to separate known vs. new objects | *TBD* | *TBD* |
+| 1. Sequence Selection | 20 consecutive exposures within $\|\beta\| \le 5^\circ$ (19 overlapping after WCS check) | 19 frames | 19 frames |
+| 2. Baseline Stack (15σ mask) | Peak $\text{S/N} \ge 7.0$, $\text{S/N}_{\text{clip}} \ge 5.5$ (dominated by cloudy-night star dipoles) | 137 | 135 |
+| 3. Cleaned Stack (5σ + temporal mask + epoch consistency) | `pos_epoch_frac >= 0.65`, `median_epoch_snr >= 0.90` (`98.1%` CCD unmasked) | 0 | 0 |
+| 4. Multimodal AI Vetting | `gemini-embedding-2` + `gemini-decision-1` (pending `GEMINI_API_KEY` on clear-night targets) | *Pending* | *Pending* |
+| 5. Known-Body Cross-Match | SkyBoT / MPC ephemeris match | *Pending* | *Pending* |
+
+*Note on 2021-05-07 observing conditions:* Header `MAGZERO` values dropped from `28.8` (frames 1–7) to `25.2` and `NaN` (frames 11–19) due to mid-sequence clouds, reducing single-CCD depth by $\sim 3.5$ mag relative to a clear photometric night. Selecting a photometric sequence (`MAGZERO >= 30.0`, `FWHM <= 4.5 px`) is the next data-selection priority.
 
 ---
 
-## 2. Offline Synthetic Injection-Recovery Benchmark
+## 2. Real-Sky Synthetic Injection-Recovery Benchmark
 
-Before running on archival sky frames, `src/pipeline.py --demo` verifies the matched-filter shift-and-stack kernel on a 20-frame Gaussian-noise cube with a synthetic moving PSF source injected at single-frame $\text{S/N} \approx 2.0$ (expected stacked $\text{S/N} \approx 2.0\sqrt{20} \approx 8.9$).
+To verify that the cleaned static-star mask and epoch-consistency cuts preserve faint moving point sources on real DECam noise, 4 synthetic PSF KBOs were injected directly into the aligned 19-frame `S29` cube at the center of the retrograde velocity cone:
 
-* **Expected behavior:** The science velocity cone recovers the injected source at $\text{S/N} > 7$ within 1 pixel of the true initial position and velocity, while the prograde null-velocity control cone yields zero detections above threshold.
-* **Reproduce locally:** Run `uv run python -m src.pipeline --demo` or `uv run pytest -v`.
+| Target Single-Frame S/N | Expected Stacked S/N ($\times\sqrt{19}$) | Recovered | Recovered S/N | Clipped S/N ($\text{S/N}_{\text{clip}}$) |
+| :--- | :--- | :--- | :--- | :--- |
+| `1.5` | `6.54` (below 7.0 cut) | No | `NaN` | `NaN` |
+| `2.0` | `8.72` | **Yes** | `9.21` | `8.74` |
+| `2.5` | `10.90` | **Yes** | `11.15` | `10.44` |
+| `3.0` | `13.08` | **Yes** | `13.07` | `12.33` |
+
+* **Reproduce locally:** Run `uv run python -m src.pipeline --demo` (synthetic Gaussian cube), `uv run python -m src.pipeline --manifest data/pilot_manifest.csv` (real DECam pilot), or `uv run pytest -v` (`17/17` passing).
 
 ---
 

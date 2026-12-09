@@ -6,8 +6,11 @@ import numpy as np
 import pytest
 
 from src.shift_stack import (
+    ShiftStackCandidate,
     _shift_stack_single_velocity_numpy,
+    build_ecliptic_wcs_velocity_grid,
     build_velocity_grid,
+    cluster_candidates_4d,
     compute_matched_filter_maps,
     extract_shifted_cutouts,
     gaussian_psf,
@@ -91,6 +94,37 @@ def test_cosmic_ray_rejected_by_leave_one_out() -> None:
     assert len(cands) == 0
 
 
+def test_half_night_dipole_rejected_by_epoch_consistency() -> None:
+    rng = np.random.default_rng(19)
+    n_frames, height, width = 20, 48, 48
+    times_hours = np.linspace(0.0, 1.0, n_frames)
+    psf = gaussian_psf(fwhm_pix=3.0, size=11)
+
+    images = rng.normal(0.0, 1.0, size=(n_frames, height, width))
+    variances = np.ones_like(images)
+
+    # Inject a bright source ONLY in frames 0..6 (35% of epochs), mimicking a seeing dipole
+    half_only = inject_synthetic_kbo(
+        images[:7], times_hours[:7], psf, x0_pix=24.0, y0_pix=24.0, vx_pix_per_hr=0.0, vy_pix_per_hr=0.0, flux_per_frame=35.0
+    )
+    images[:7] = half_only
+
+    vel_grid = np.array([[0.0, 0.0]])
+    cands = search_velocity_grid(
+        images,
+        variances,
+        times_hours,
+        psf,
+        vel_grid,
+        snr_threshold=7.0,
+        min_clipped_snr=5.5,
+        min_pos_epoch_frac=0.65,
+        min_median_epoch_snr=0.90,
+        backend="numpy",
+    )
+    assert len(cands) == 0
+
+
 def test_masked_pixels_produce_nan_not_zero() -> None:
     n_frames, height, width = 10, 24, 24
     images = np.full((n_frames, height, width), np.nan)
@@ -127,3 +161,29 @@ def test_extract_shifted_cutouts_recovers_central_peak() -> None:
     assert cutouts["clipped"].shape == (15, 15)
     assert cutouts["light_curve"].shape == (n_frames,)
     assert np.unravel_index(int(np.nanargmax(cutouts["median"])), (15, 15)) == (center, center)
+
+
+def test_cluster_candidates_4d_collapses_adjacent_peaks() -> None:
+    c1 = ShiftStackCandidate(38.0, 32.0, -5.0, 0.0, 9.0, 8.3, 9.0, 1.0, 20)
+    c2 = ShiftStackCandidate(37.0, 33.0, -4.9, -0.8, 8.7, 8.1, 8.7, 1.0, 20)
+    c3 = ShiftStackCandidate(100.0, 120.0, -5.0, 0.0, 7.8, 7.2, 7.8, 1.0, 20)
+    clustered = cluster_candidates_4d([c2, c3, c1], pos_tol_pix=6.0, vel_tol_pix_hr=4.0)
+    assert len(clustered) == 2
+    assert clustered[0].snr == 9.0
+    assert clustered[1].x0_pix == 100.0
+
+
+def test_build_ecliptic_wcs_velocity_grid_rotates_null_control() -> None:
+    from astropy.wcs import WCS
+
+    w = WCS(naxis=2)
+    w.wcs.crpix = [500.0, 500.0]
+    w.wcs.crval = [219.0, -12.8]
+    w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
+    # 90-degree rotated DECam-like CD matrix
+    w.wcs.cd = [[0.0, 7.3e-5], [-7.3e-5, 0.0]]
+
+    sci = build_ecliptic_wcs_velocity_grid(w, (1000, 1000), null_control=False)
+    null = build_ecliptic_wcs_velocity_grid(w, (1000, 1000), null_control=True)
+    assert sci.shape == null.shape
+    np.testing.assert_allclose(np.mean(sci, axis=0), -np.mean(null, axis=0), rtol=1e-2, atol=1e-2)
