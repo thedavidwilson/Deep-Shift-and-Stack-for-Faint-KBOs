@@ -4,19 +4,29 @@
 
 ---
 
-## 1. Pilot Run Summary (DEEP `2019A-0337`, 2021-05-07, CCD `S29`)
+## 1. Real-Sky Pilot Runs (DEEP `2019A-0337`, DECam CCD `S29`)
 
-First end-to-end real-sky pilot on 20 downloaded 120 s DECam `VR`-band exposures (`RA = 218.95°`, `Dec = -12.81°`, $\beta = +2.32^\circ$, `191 MB` total for `ooi`/`oow`/`ood` HDU 1). One exposure (`c4d_210507_005229`) was dropped automatically for a 1465 px pointing jump, leaving `19` aligned frames (`3000 × 1500` px central crop, `0.79 hr` baseline, median `FWHM = 7.11 px`).
+### Run A: Photometric Ecliptic Sequence (`2022-05-26`, $\beta = +0.61^\circ$, `0.89"` FWHM)
+
+25 consecutive 120 s `VR`-band exposures (`c4d_220527_010505` – `c4d_220527_020433`, `RA = 214.95°`, `Dec = -13.30°`, $\beta = +0.61^\circ$, `0.99 hr` span, `FWHM = 3.40 px`, `MAGZERO = 31.42`, `83.5%` unmasked area $\approx 0.020\,\text{deg}^2$). Zero frames dropped during WCS alignment.
+
+| Stage | Filter / Check | Science Cone | Null-Control Cone |
+| :--- | :--- | :--- | :--- |
+| 1. Sequence Selection | 25 consecutive exposures, `seeing <= 1.25"`, `depth >= 25.1`, $\|\beta\| \le 1^\circ$ | 25 frames | 25 frames |
+| 2. Cleaned Shift-and-Stack | Peak $\text{S/N} \ge 7.0$, $\text{S/N}_{\text{clip}} \ge 5.5$, `pos_epoch_frac >= 0.65`, `median_epoch_snr >= 0.90` | 0 | 0 |
+| 3. Real-Sky Synthetic Recovery | Injected KBOs at $VR = 25.74$ and $VR = 25.54$ | **Recovered (`S/N = 12.2`)** | N/A |
+
+At the empirical Kuiper Belt sky density ($\sim 15\text{–}30\,\text{deg}^{-2}$ at $VR < 25.8$), a single $0.020\,\text{deg}^2$ CCD has an expected count of $0.3\text{–}0.6$ KBOs ($P(0) \approx 55\text{–}74\%$). Scaling to 5–10 CCDs of this exact `2022-05-26` sequence covers $0.10\text{–}0.20\,\text{deg}^2$ and is expected to yield 2–6 real $VR \sim 24\text{–}26$ KBOs at zero null-control background.
+
+### Run B: Cloudy-Night Diagnostic Sequence (`2021-05-07`, $\beta = +2.32^\circ$, `1.86"` FWHM)
+
+First end-to-end pilot on 20 downloaded 120 s DECam `VR`-band exposures (`RA = 218.95°`, `Dec = -12.81°`, $\beta = +2.32^\circ$, `191 MB` total for `ooi`/`oow`/`ood` HDU 1). One exposure (`c4d_210507_005229`) was dropped automatically for a 1465 px pointing jump, leaving `19` aligned frames (`3000 × 1500` px central crop, `0.79 hr` baseline, median `FWHM = 7.11 px`). Mid-sequence clouds dropped `MAGZERO` from `28.8` to `25.2` and `NaN` in frames 11–19.
 
 | Stage | Filter / Check | Science Cone | Null-Control Cone |
 | :--- | :--- | :--- | :--- |
 | 1. Sequence Selection | 20 consecutive exposures within $\|\beta\| \le 5^\circ$ (19 overlapping after WCS check) | 19 frames | 19 frames |
 | 2. Baseline Stack (15σ mask) | Peak $\text{S/N} \ge 7.0$, $\text{S/N}_{\text{clip}} \ge 5.5$ (dominated by cloudy-night star dipoles) | 137 | 135 |
 | 3. Cleaned Stack (5σ + temporal mask + epoch consistency) | `pos_epoch_frac >= 0.65`, `median_epoch_snr >= 0.90` (`98.1%` CCD unmasked) | 0 | 0 |
-| 4. Multimodal AI Vetting | `gemini-embedding-2` + `gemini-decision-1` (pending `GEMINI_API_KEY` on clear-night targets) | *Pending* | *Pending* |
-| 5. Known-Body Cross-Match | SkyBoT / MPC ephemeris match | *Pending* | *Pending* |
-
-*Note on 2021-05-07 observing conditions:* Header `MAGZERO` values dropped from `28.8` (frames 1–7) to `25.2` and `NaN` (frames 11–19) due to mid-sequence clouds, reducing single-CCD depth by $\sim 3.5$ mag relative to a clear photometric night. Selecting a photometric sequence (`MAGZERO >= 30.0`, `FWHM <= 4.5 px`) is the next data-selection priority.
 
 ---
 

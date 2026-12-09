@@ -16,12 +16,12 @@ Public archives already hold multi-hour ecliptic-crossing sequences from the Dar
 
 ## Current Results
 
-> *Pilot run completed on 1 single-CCD DECam `VR` sequence from DEEP (`2019A-0337`, 2021-05-07, CCD `S29`, $\beta = +2.32^\circ$). Full photometric-night multi-CCD runs and live Gemini API vetting (requires `GEMINI_API_KEY`) are queued next.*
+> *Two single-CCD DECam `VR` pilot sequences from DEEP (`2019A-0337`, CCD `S29`) have been processed end-to-end: one cloudy-night diagnostic run (`2021-05-07`) and one sub-arcsecond photometric ecliptic run (`2022-05-26`, `0.89"` FWHM, `MAGZERO = 31.42`, $\beta = +0.61^\circ$).*
 
-* **Pilot field processed:** DEEP `2019A-0337` (2021-05-07, `RA=218.95°, Dec=-12.81°`, $\beta = +2.32^\circ$, CCD `S29`)
-* **Exposures stacked:** `19` aligned 120 s `VR` frames (`0.79 hr` span; 1 outlier pointing dropped automatically)
-* **Null-control calibration ($\text{S/N} \ge 7.0$):** Tightening static-star masking (`5σ` + `3.5σ` temporal scatter, 8 px dilation) and epoch consistency (`pos_epoch_frac >= 0.65`, `median_epoch_snr >= 0.90`) reduced false-positive dipoles from `135` to `0` (`0` science, `0` null-control; mid-sequence clouds dropped `MAGZERO` from `28.8` to `25.2` on this night)
-* **Real-sky synthetic KBO recovery:** `3/3` injected moving PSF sources recovered at single-frame $\text{S/N} \ge 2.0$ (`S/N = 9.21, 11.15, 13.07`; see [Results](docs/results.md))
+* **Photometric sequence processed:** DEEP `2019A-0337` (`2022-05-26`, `RA=214.95°, Dec=-13.30°`, $\beta = +0.61^\circ$, `25` aligned 120 s `VR` frames, `0.99 hr` span, `FWHM = 3.40 px` / `0.89"`, `MAGZERO = 31.42`)
+* **Null-control calibration ($\text{S/N} \ge 7.0$):** `0` false positives in the prograde null-velocity control cone (`0` science, `0` null-control across the $0.020\,\text{deg}^2$ unmasked single-CCD footprint, consistent with expected KBO sky density of $\sim 0.3\text{–}0.6$ objects per CCD at $VR < 25.8$)
+* **Real-sky synthetic KBO depth achieved:** Injected moving PSF sources at **$VR = 25.74$** and **$VR = 25.54$** were recovered at **`S/N = 12.2`** directly on the real 25-frame DECam sky cube (see [Results](docs/results.md))
+* **Next expansion:** Expand from 1 CCD (`0.02 deg²`) to 5–10 CCDs of `2022-05-26` (expecting 3–6 real $VR \sim 24\text{–}26$ KBOs) and search the MBA velocity cone ($25\text{–}45''\,\text{hr}^{-1}$) on the already-downloaded `S29` frames.
 
 ---
 

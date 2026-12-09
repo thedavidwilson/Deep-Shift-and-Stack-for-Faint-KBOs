@@ -187,9 +187,24 @@ def fetch_pilot_sequence(
     manifest_path: Path,
     max_exposures: int = 20,
     hdu: int = 1,
+    proposal: str = "2019A-0337",
+    caldat_start: str = "2021-05-06",
+    caldat_end: str = "2021-05-07",
+    date_start: str = "2021-05-07T00:15:00Z",
+    date_end: str = "2021-05-07T01:35:00Z",
+    ra_range: tuple[float, float] = (218.5, 219.5),
+    dec_range: tuple[float, float] = (-13.3, -12.3),
 ) -> pd.DataFrame:
-    """Query, download, verify, and catalog the DEEP 2021-05-07 DECam pilot sequence."""
-    raw_df = query_noirlab_sequence()
+    """Query, download, verify, and catalog a single-CCD DECam VR sequence."""
+    raw_df = query_noirlab_sequence(
+        proposal=proposal,
+        caldat_start=caldat_start,
+        caldat_end=caldat_end,
+        date_start=date_start,
+        date_end=date_end,
+        ra_range=ra_range,
+        dec_range=dec_range,
+    )
     paired = pair_science_weight_dq(raw_df, max_exposures=max_exposures)
     if paired.empty:
         raise RuntimeError("No paired science/wtmap/dqmask DECam exposures found.")
@@ -245,6 +260,15 @@ def main() -> None:
     )
     parser.add_argument("--max-exposures", type=int, default=20)
     parser.add_argument("--hdu", type=int, default=1)
+    parser.add_argument("--proposal", type=str, default="2019A-0337")
+    parser.add_argument("--caldat-start", type=str, default="2021-05-06")
+    parser.add_argument("--caldat-end", type=str, default="2021-05-07")
+    parser.add_argument("--date-start", type=str, default="2021-05-07T00:15:00Z")
+    parser.add_argument("--date-end", type=str, default="2021-05-07T01:35:00Z")
+    parser.add_argument("--ra-min", type=float, default=218.5)
+    parser.add_argument("--ra-max", type=float, default=219.5)
+    parser.add_argument("--dec-min", type=float, default=-13.3)
+    parser.add_argument("--dec-max", type=float, default=-12.3)
     parser.add_argument(
         "--out-dir",
         type=Path,
@@ -262,6 +286,13 @@ def main() -> None:
         manifest_path=args.manifest,
         max_exposures=args.max_exposures,
         hdu=args.hdu,
+        proposal=args.proposal,
+        caldat_start=args.caldat_start,
+        caldat_end=args.caldat_end,
+        date_start=args.date_start,
+        date_end=args.date_end,
+        ra_range=(args.ra_min, args.ra_max),
+        dec_range=(args.dec_min, args.dec_max),
     )
     print(f"\nSaved pilot manifest ({len(manifest)} exposures) to {args.manifest}")
 

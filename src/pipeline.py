@@ -416,6 +416,12 @@ def main() -> None:
         help="Optional output CSV path for candidate table.",
     )
     parser.add_argument(
+        "--cutout-dir",
+        type=Path,
+        default=Path("figures/pilot_cutouts"),
+        help="Directory for rendered candidate cutout PNGs.",
+    )
+    parser.add_argument(
         "--vet",
         action="store_true",
         help="Run gemini-embedding-2 + gemini-decision-1 vetting on surviving cutouts.",
@@ -432,6 +438,7 @@ def main() -> None:
         df = run_pilot_search(
             manifest_path=args.manifest,
             out_csv=out_csv,
+            cutout_dir=args.cutout_dir,
             run_vetting=args.vet,
         )
         if not df.empty:
