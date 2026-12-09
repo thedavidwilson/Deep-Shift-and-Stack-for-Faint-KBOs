@@ -1,0 +1,75 @@
+{
+  "repo_path": "C:\\Users\\theda\\.gemini\\antigravity\\scratch\\Deep-Shift-and-Stack-for-Faint-KBOs",
+  "catalog_checks": {},
+  "bibtex_checks": {},
+  "library_reuse_checks": {
+    "pyproject_found": true,
+    "n_declared_dependencies": 10,
+    "pinned_astro_libraries": {
+      "archive_io": [
+        "astropy",
+        "astroquery"
+      ],
+      "orbital_solar": [],
+      "stats_diff": [
+        "jax"
+      ]
+    },
+    "unpinned_declared_astro_libraries": [],
+    "missing_from_pyproject_imports": [],
+    "reinvented_wheel_flags": []
+  },
+  "static_code_flags": [],
+  "prose_results": [
+    {
+      "flagged_words": [],
+      "flagged_phrases": [],
+      "em_dashes": 3,
+      "sentence_count": 18,
+      "mean_sentence_words": 26.1,
+      "stdev_sentence_words": 12.0,
+      "duplicate_sentences": [],
+      "file_path": "README.md"
+    },
+    {
+      "flagged_words": [],
+      "flagged_phrases": [],
+      "em_dashes": 4,
+      "sentence_count": 44,
+      "mean_sentence_words": 20.1,
+      "stdev_sentence_words": 5.2,
+      "duplicate_sentences": [],
+      "file_path": "docs\\acronyms.md"
+    },
+    {
+      "flagged_words": [],
+      "flagged_phrases": [],
+      "em_dashes": 5,
+      "sentence_count": 17,
+      "mean_sentence_words": 32.2,
+      "stdev_sentence_words": 22.3,
+      "duplicate_sentences": [],
+      "file_path": "docs\\process.md"
+    },
+    {
+      "flagged_words": [],
+      "flagged_phrases": [],
+      "em_dashes": 8,
+      "sentence_count": 16,
+      "mean_sentence_words": 24.2,
+      "stdev_sentence_words": 11.4,
+      "duplicate_sentences": [],
+      "file_path": "docs\\results.md"
+    },
+    {
+      "flagged_words": [],
+      "flagged_phrases": [],
+      "em_dashes": 1,
+      "sentence_count": 14,
+      "mean_sentence_words": 26.3,
+      "stdev_sentence_words": 14.9,
+      "duplicate_sentences": [],
+      "file_path": "docs\\science.md"
+    }
+  ]
+}

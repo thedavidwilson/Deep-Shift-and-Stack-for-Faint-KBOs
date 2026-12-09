@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deep-kbo-shift-stack"
+version = "0.1.0"
+description = "Deep shift-and-stack search for faint Kuiper Belt Objects (r ~ 24-26) in public NOIRLab DECam and JWST NIRCam fields with Gemini multimodal vetting."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "astropy>=6.1.0",
+    "astroquery>=0.4.7",
+    "google-genai>=3.5.0",
+    "matplotlib>=3.9.0",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "photutils>=1.13.0",
+    "pyarrow>=17.0.0",
+    "scipy>=1.13.0",
+]
+
+[project.optional-dependencies]
+jax = [
+    "jax>=0.4.30",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

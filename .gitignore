@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+.pytest_cache/
+dist/
+build/
+
+# Large astronomical data & intermediate caches
+data/*.fits
+data/*.fits.fz
+data/*.fits.gz
+data/*.parquet
+data/*.h5
+data/*.npy
+data/*.npz
+data/raw/
+data/processed/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
