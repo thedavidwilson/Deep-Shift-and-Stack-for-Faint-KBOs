@@ -68,6 +68,26 @@ RECENT_COMMUNITY_DISCOVERIES: tuple[CommunityDiscoveryRecord, ...] = (
 )
 
 
+# Programs already exhaustively searched for moving Solar System objects by
+# recent community releases (avoid rediscovering their published/announced sets).
+EXCLUDED_ARCHIVE_PROGRAMS: dict[tuple[str, str], str] = {
+    (
+        "ROMAN",
+        "1083",
+    ): (
+        "NASA Roman Space Telescope WFI Program 1083 (18 IR detectors, 13.77 hr): "
+        "128 uncataloged moving Solar System objects including 30 TNO candidates up to 68 AU "
+        "announced by Ricardo Pinho (https://x.com/rpinho_sci/status/2130747149994373476)."
+    ),
+}
+
+
+def is_program_excluded(mission: str, program_id: str) -> str | None:
+    """Return exclusion reason if ``(mission, program_id)`` is already claimed, else None."""
+    key = (mission.strip().upper(), str(program_id).strip())
+    return EXCLUDED_ARCHIVE_PROGRAMS.get(key)
+
+
 def predicted_sky_coord(record: CommunityDiscoveryRecord, mjd: float) -> SkyCoord:
     """Linearly propagate a community discovery's sky position to ``mjd`` for exclusion."""
     dt_yr = (float(mjd) - record.anchor_mjd) / 365.25

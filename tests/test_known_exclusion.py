@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from src.known_exclusion import check_community_exclusions
+from src.known_exclusion import check_community_exclusions, is_program_excluded
+
+
+def test_roman_program_1083_is_excluded() -> None:
+    reason = is_program_excluded("ROMAN", "1083")
+    assert reason is not None
+    assert "1083" in reason
+    assert is_program_excluded("DECAM", "2019A-0337") is None
 
 
 def test_disc1_flagged_at_2018_discovery_epoch() -> None:

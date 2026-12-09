@@ -24,8 +24,12 @@ def run_multiccd_kbo(
 
     for hdu in hdus:
         print(f"\n================ HDU {hdu} ================", flush=True)
-        out_dir = Path(f"data/raw/deep_20220527_hdu{hdu}")
-        manifest_path = Path(f"data/photometric_manifest_hdu{hdu}.csv")
+        out_dir = Path("data/raw/deep_20220527") if hdu == 1 else Path(f"data/raw/deep_20220527_hdu{hdu}")
+        manifest_path = (
+            Path("data/photometric_manifest.csv")
+            if hdu == 1
+            else Path(f"data/photometric_manifest_hdu{hdu}.csv")
+        )
         if not manifest_path.exists():
             fetch_pilot_sequence(
                 out_dir=out_dir,
