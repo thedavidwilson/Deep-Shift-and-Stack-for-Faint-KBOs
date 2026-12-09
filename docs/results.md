@@ -6,17 +6,21 @@
 
 ## 1. Real-Sky Pilot Runs (DEEP `2019A-0337`, DECam CCD `S29`)
 
-### Run A: Photometric Ecliptic Sequence (`2022-05-26`, $\beta = +0.61^\circ$, `0.89"` FWHM)
+### Run A: 6-CCD Photometric Ecliptic KBO Search (`2022-05-26`, $\beta = +0.61^\circ$, `0.82"–0.91"` FWHM)
 
-25 consecutive 120 s `VR`-band exposures (`c4d_220527_010505` – `c4d_220527_020433`, `RA = 214.95°`, `Dec = -13.30°`, $\beta = +0.61^\circ$, `0.99 hr` span, `FWHM = 3.40 px`, `MAGZERO = 31.42`, `83.5%` unmasked area $\approx 0.020\,\text{deg}^2$). Zero frames dropped during WCS alignment.
+Searched **6 DECam CCDs** (`HDU 1–6`: `S29, S30, S31, S25, S26, S27`) of the photometric DEEP `2019A-0337` sequence (`RA = 214.95°`, `Dec = -13.30°`, $\beta = +0.61^\circ$, `MAGZERO = 31.42`, `0` dropped frames). Total unmasked footprint: **$\approx 0.17\,\text{deg}^2$**.
 
-| Stage | Filter / Check | Science Cone | Null-Control Cone |
-| :--- | :--- | :--- | :--- |
-| 1. Sequence Selection | 25 consecutive exposures, `seeing <= 1.25"`, `depth >= 25.1`, $\|\beta\| \le 1^\circ$ | 25 frames | 25 frames |
-| 2. Cleaned Shift-and-Stack | Peak $\text{S/N} \ge 7.0$, $\text{S/N}_{\text{clip}} \ge 5.5$, `pos_epoch_frac >= 0.65`, `median_epoch_snr >= 0.90` | 0 | 0 |
-| 3. Real-Sky Synthetic Recovery | Injected KBOs at $VR = 25.74$ and $VR = 25.54$ | **Recovered (`S/N = 12.2`)** | N/A |
+| HDU / CCD | Frames | Span (hr) | FWHM (px) | Unmasked | Synthetic KBO Recovery ($VR$, S/N) | Science ($\text{S/N}\ge 7$) | Null-Control |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `HDU 1 / S29` | 25 | 0.99 | 3.40 | 83.5% | `2/4` (`25.74` @ 12.2, `25.54` @ 12.2) | 0 | 0 |
+| `HDU 2 / S30` | 20 | 0.79 | 3.31 | 84.0% | `3/4` (`26.06` @ 7.9, `25.82` @ 9.3, `25.62` @ 13.2) | 0 | 0 |
+| `HDU 3 / S31` | 20 | 0.79 | 3.45 | 81.9% | `3/4` (`26.29` @ 7.7, `25.98` @ 8.3, `25.54` @ 11.4) | 0 | 0 |
+| `HDU 4 / S25` | 20 | 0.79 | 3.24 | 83.2% | `3/4` (`26.09` @ 8.5, `25.85` @ 9.5, `25.65` @ 11.6) | 0 | 0 |
+| `HDU 5 / S26` | 20 | 0.79 | 3.13 | 84.8% | `3/4` (`26.12` @ 7.4, `25.88` @ 10.6, `25.68` @ 12.6) | 0 | 0 |
+| `HDU 6 / S27` | 20 | 0.79 | 3.30 | 82.0% | `3/4` (`26.04` @ 7.5, `25.80` @ 10.3, `25.60` @ 13.4) | 0 | 0 |
+| **Total (6 CCDs)** | — | — | — | **~$0.17\,\text{deg}^2$** | **`17/24` recovered (down to $VR = 26.29$)** | **0** | **0** |
 
-At the empirical Kuiper Belt sky density ($\sim 15\text{–}30\,\text{deg}^{-2}$ at $VR < 25.8$), a single $0.020\,\text{deg}^2$ CCD has an expected count of $0.3\text{–}0.6$ KBOs ($P(0) \approx 55\text{–}74\%$). Scaling to 5–10 CCDs of this exact `2022-05-26` sequence covers $0.10\text{–}0.20\,\text{deg}^2$ and is expected to yield 2–6 real $VR \sim 24\text{–}26$ KBOs at zero null-control background.
+*Diagnostic note on KBO self-subtraction:* Across $0.17\,\text{deg}^2$ with zero null-control false positives (`0/108` null velocity runs), `0` KBOs is statistically plausible ($\langle N \rangle \approx 0.9\text{–}1.7$ at $VR \lesssim 25.8$), **and** we identified a systematic sensitivity loss for slow KBOs: over a `0.79 hr` span, a $2.0''\,\text{hr}^{-1}$ KBO moves only $6.0\,\text{px}$ ($\approx 1.8\times\text{FWHM}$), so subtracting the full-sequence median template partially self-subtracts real slow KBOs (whereas post-subtraction synthetic injections and fast MBAs moving $\sim 60\,\text{px}$ are unaffected). Upgrading `src/preprocess.py` to **split-half template subtraction** (subtracting the second-half median from first-half frames and vice versa, propagating the $1 + \pi/(2 N_{\text{half}})$ variance factor) eliminates slow-KBO self-subtraction cleanly without extra downloads.
 
 ### Run B: Cloudy-Night Diagnostic Sequence (`2021-05-07`, $\beta = +2.32^\circ$, `1.86"` FWHM)
 

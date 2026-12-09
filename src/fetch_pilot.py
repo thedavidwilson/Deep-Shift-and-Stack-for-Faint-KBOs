@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+import time
 from typing import Any
 
 from astropy.io import fits
@@ -120,23 +122,34 @@ def download_single_hdu(
     md5sum: str,
     dest_path: Path,
     hdu: int = 1,
-    timeout_s: int = 120,
+    timeout_s: int = 180,
+    max_retries: int = 4,
 ) -> Path:
-    """Download a single FITS HDU from NOIRLab Astro Data Archive if not cached."""
+    """Download a single FITS HDU from NOIRLab Astro Data Archive with retry/backoff."""
     dest_path.parent.mkdir(parents=True, exist_ok=True)
     if dest_path.exists() and dest_path.stat().st_size > 10_000:
         return dest_path
 
     url = f"{NOIRLAB_RETRIEVE_URL}{md5sum}/?hdus={int(hdu)}"
     tmp_path = dest_path.with_suffix(dest_path.suffix + ".part")
-    with requests.get(url, stream=True, timeout=timeout_s) as resp:
-        resp.raise_for_status()
-        with tmp_path.open("wb") as handle:
-            for chunk in resp.iter_content(chunk_size=1 << 20):
-                if chunk:
-                    handle.write(chunk)
-    tmp_path.replace(dest_path)
-    return dest_path
+    last_err: Exception | None = None
+    for attempt in range(1, max_retries + 1):
+        try:
+            with requests.get(url, stream=True, timeout=timeout_s) as resp:
+                resp.raise_for_status()
+                with tmp_path.open("wb") as handle:
+                    for chunk in resp.iter_content(chunk_size=1 << 20):
+                        if chunk:
+                            handle.write(chunk)
+            tmp_path.replace(dest_path)
+            return dest_path
+        except (requests.RequestException, OSError) as err:
+            last_err = err
+            if tmp_path.exists():
+                tmp_path.unlink(missing_ok=True)
+            if attempt < max_retries:
+                time.sleep(5.0 * attempt)
+    raise RuntimeError(f"Failed to download {url} after {max_retries} attempts: {last_err}") from last_err
 
 
 def inspect_fits_frame(
@@ -209,8 +222,8 @@ def fetch_pilot_sequence(
     if paired.empty:
         raise RuntimeError("No paired science/wtmap/dqmask DECam exposures found.")
 
-    records: list[dict[str, Any]] = []
-    for idx, row in paired.iterrows():
+    def _fetch_one(idx_row: tuple[int, Any]) -> dict[str, Any]:
+        idx, row = idx_row
         stem = str(row["exp_stem"])
         sci_path = download_single_hdu(
             str(row["md5sum"]), out_dir / f"{stem}_ooi_hdu{hdu}.fits", hdu=hdu
@@ -222,32 +235,39 @@ def fetch_pilot_sequence(
             str(row["dqmask_md5"]), out_dir / f"{stem}_ood_hdu{hdu}.fits", hdu=hdu
         )
         qc = inspect_fits_frame(sci_path, wt_path, dq_path)
-        records.append(
-            {
-                "frame_index": int(idx),
-                "exp_stem": stem,
-                "proposal": str(row["proposal"]),
-                "dateobs_min": str(row["dateobs_min"]),
-                "mjd": float(row["mjd"]),
-                "exptime_s": float(row["exposure"]),
-                "s_ra": float(row["s_ra"]),
-                "s_dec": float(row["s_dec"]),
-                "ecliptic_lat_deg": float(row["ecliptic_lat_deg"]),
-                "sci_md5": str(row["md5sum"]),
-                "wtmap_md5": str(row["wtmap_md5"]),
-                "dqmask_md5": str(row["dqmask_md5"]),
-                "sci_path": str(sci_path),
-                "wt_path": str(wt_path),
-                "dq_path": str(dq_path),
-                **qc,
-            }
-        )
-        print(
-            f"[{idx + 1:02d}/{len(paired):02d}] {stem} ({qc['ccd_name']}): "
-            f"good={qc['good_pixel_frac']:.3f}, sky_med={qc['sky_median']:.2f}, "
-            f"sky_mad={qc['sky_mad']:.2f}"
-        )
+        return {
+            "frame_index": int(idx),
+            "exp_stem": stem,
+            "proposal": str(row["proposal"]),
+            "dateobs_min": str(row["dateobs_min"]),
+            "mjd": float(row["mjd"]),
+            "exptime_s": float(row["exposure"]),
+            "s_ra": float(row["s_ra"]),
+            "s_dec": float(row["s_dec"]),
+            "ecliptic_lat_deg": float(row["ecliptic_lat_deg"]),
+            "sci_md5": str(row["md5sum"]),
+            "wtmap_md5": str(row["wtmap_md5"]),
+            "dqmask_md5": str(row["dqmask_md5"]),
+            "sci_path": str(sci_path),
+            "wt_path": str(wt_path),
+            "dq_path": str(dq_path),
+            **qc,
+        }
 
+    records: list[dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = {pool.submit(_fetch_one, (int(idx), row)): int(idx) for idx, row in paired.iterrows()}
+        for fut in as_completed(futures):
+            rec = fut.result()
+            records.append(rec)
+            print(
+                f"[HDU {hdu} | {len(records):02d}/{len(paired):02d}] {rec['exp_stem']} ({rec['ccd_name']}): "
+                f"good={rec['good_pixel_frac']:.3f}, sky_med={rec['sky_median']:.2f}, "
+                f"sky_mad={rec['sky_mad']:.2f}",
+                flush=True,
+            )
+
+    records.sort(key=lambda r: r["frame_index"])
     manifest = pd.DataFrame(records)
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest.to_csv(manifest_path, index=False)

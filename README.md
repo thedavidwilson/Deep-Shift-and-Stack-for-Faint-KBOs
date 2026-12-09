@@ -18,10 +18,8 @@ Public archives already hold multi-hour ecliptic-crossing sequences from the Dar
 
 > *Two single-CCD DECam `VR` sequences from DEEP (`2019A-0337`, CCD `S29`) have been processed end-to-end, including a sub-arcsecond photometric ecliptic run (`2022-05-26`, `0.89"` FWHM, `MAGZERO = 31.42`, $\beta = +0.61^\circ$) searched across both KBO and Main Belt Asteroid velocity cones.*
 
-* **Real moving-object detections (MBA cone, $24\text{–}46''\,\text{hr}^{-1}$):** **`6` unique sub-kilometer Main Belt Asteroid candidates** ($VR = 25.28\text{–}26.00$, $\text{S/N} = 7.20\text{–}11.41$) detected on CCD `S29` against **`0` false positives** in the $180^\circ$-rotated prograde null-control cone (84 science vs. 84 null velocities; see [Results](docs/results.md))
-* **KBO velocity cone ($1.5\text{–}5.0''\,\text{hr}^{-1}$):** `0` science and `0` null-control detections across the $0.020\,\text{deg}^2$ single-CCD footprint (consistent with expected KBO density of $0.3\text{–}0.6$ objects per CCD at $VR < 25.8$)
-* **Real-sky synthetic recovery:** Injected moving PSF sources at $VR = 25.98$ (`S/N = 8.2`, 15 frames) and $VR = 25.74$ (`S/N = 12.2`, 25 frames) were recovered directly on the real DECam `S29` sky cube
-* **Next expansion:** Expand from 1 CCD (`0.02 deg²`) to 5–10 CCDs of `2022-05-26` (expecting 3–6 real $VR \sim 24\text{–}26$ KBOs) and run live `gemini-embedding-2` + `gemini-decision-1` vetting once `GEMINI_API_KEY` is configured.
+* **Real moving-object detections (MBA cone, $24\text{–}46''\,\text{hr}^{-1}$, CCD `S29`):** **`6` unique sub-kilometer Main Belt Asteroid candidates** ($VR = 25.28\text{–}26.00$, $\text{S/N} = 7.20\text{–}11.41$) detected against **`0` false positives** in the prograde null-control cone (84 science vs. 84 null velocities; see [Results](docs/results.md))
+* **6-CCD KBO search ($1.5\text{–}5.0''\,\text{hr}^{-1}$, HDUs 1–6 / `S29, S30, S31, S25, S26, S27`):** Searched **$0.17\,\text{deg}^2$** unmasked area dead on the ecliptic ($\beta = +0.61^\circ$, `FWHM = 3.13–3.45 px`, `MAGZERO = 31.42`) with **`0` null-control false positives** across all 6 CCDs (`108` null velocity runs) and **`0` KBO detections** (`17/24` real-sky synthetic KBOs recovered down to $VR = 26.29$ at `S/N = 7.7`). Diagnostic analysis identified short-baseline (`0.79 hr`) median-template self-subtraction for slow KBOs; switching to split-half template subtraction (or a 2–3 hr baseline) is the next upgrade.
 
 ---
 
