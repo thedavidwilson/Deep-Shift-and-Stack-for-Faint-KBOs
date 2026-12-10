@@ -624,3 +624,26 @@ def inject_synthetic_kbo(
             out[i, y_lo:y_hi, x_lo:x_hi] += flux_per_frame * shifted_psf
 
     return out
+
+
+def subpixel_peak_offset(patch: np.ndarray, iy: int, ix: int) -> tuple[float, float]:
+    """Estimate sub-pixel peak offset ``(dy, dx)`` around integer pixel ``(iy, ix)`` via 1D parabolic fits.
+
+    Returns ``(0.0, 0.0)`` if the neighbor pixels are out of bounds, non-finite, or non-concave.
+    Each axis offset is clamped to ``[-0.5, 0.5]`` pixels.
+    """
+    h, w = patch.shape
+    dy, dx = 0.0, 0.0
+    if 1 <= iy < h - 1:
+        ym, y0, yp = float(patch[iy - 1, ix]), float(patch[iy, ix]), float(patch[iy + 1, ix])
+        if np.isfinite(ym) and np.isfinite(y0) and np.isfinite(yp):
+            denom_y = 2.0 * (ym - 2.0 * y0 + yp)
+            if denom_y < -1e-12:
+                dy = float(np.clip((ym - yp) / denom_y, -0.5, 0.5))
+    if 1 <= ix < w - 1:
+        xm, x0, xp = float(patch[iy, ix - 1]), float(patch[iy, ix]), float(patch[iy, ix + 1])
+        if np.isfinite(xm) and np.isfinite(x0) and np.isfinite(xp):
+            denom_x = 2.0 * (xm - 2.0 * x0 + xp)
+            if denom_x < -1e-12:
+                dx = float(np.clip((xm - xp) / denom_x, -0.5, 0.5))
+    return dy, dx

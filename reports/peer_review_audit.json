@@ -25,9 +25,9 @@
       "flagged_words": [],
       "flagged_phrases": [],
       "em_dashes": 3,
-      "sentence_count": 20,
-      "mean_sentence_words": 30.1,
-      "stdev_sentence_words": 16.7,
+      "sentence_count": 26,
+      "mean_sentence_words": 29.1,
+      "stdev_sentence_words": 16.4,
       "duplicate_sentences": [],
       "file_path": "README.md"
     },
@@ -54,10 +54,10 @@
     {
       "flagged_words": [],
       "flagged_phrases": [],
-      "em_dashes": 36,
-      "sentence_count": 23,
-      "mean_sentence_words": 45.7,
-      "stdev_sentence_words": 43.3,
+      "em_dashes": 37,
+      "sentence_count": 29,
+      "mean_sentence_words": 44.0,
+      "stdev_sentence_words": 40.0,
       "duplicate_sentences": [],
       "file_path": "docs\\results.md"
     },

@@ -65,7 +65,23 @@ All 6 candidates were subsequently cleared against **JPL `sb_ident.api`** (`W84`
 
 ---
 
-## 4. Caveats & Open Follow-Up
+## 4. Referee Gates (Disjoint Recovery, Covariance Calibration & Completeness)
+
+Implemented in `src/referee_gates.py` (`reports/gate_ab_results.json`, `reports/gate_c_results.json`, `figures/referee_gates_completeness.png`):
+
+* **Gate B (Shared-Template Blank-Track Covariance, `260` independent tracks per stratum):**
+  * Slow-moving KBOs reusing the 3-frame `2022-05-26` template exhibit a `2.0–2.3×` empirical variance inflation from shared-template spatial covariance (`HDU2_KBO_51f`: `std_z = 2.310`, `median_lag1_rho = 0.204`, `effective_area = 0.03484 deg²`; `HDU1_KBO_51f`: `std_z = 2.035`, `median_lag1_rho = 0.176`, `effective_area = 0.03469 deg²`), whereas fast-moving MBAs cross uncorrelated pixels per frame (`HDU1_MBA_56f`: `std_z = 1.093`, `median_lag1_rho = 0.012`).
+* **Gate A (Discovery-Disjoint Held-Out Forced Flux, `0` shared discovery exposures):**
+  * **`KBO0001` (`48` valid / `51` unseen frames):** `z_raw = 12.81` → covariance-calibrated **`z_cal = 5.54`**, `min_z_lobo_cal = 3.91` → **`PASS`** (solar elongation `151.26°`, circular `32.3 AU`, bound-orbit `26.5–39.4 AU`).
+  * **`KBO0002` (`37` valid / `51` unseen frames):** `z_raw = 8.31` → covariance-calibrated **`z_cal = 4.09`**, `min_z_lobo_cal = 3.04` → **`FAIL`** under the strict `5σ` Gate A bar (solar elongation `151.10°`, circular `47.1 AU`, bound-orbit `38.6–57.4 AU`; flagged as an unconfirmed `4.09σ` calibrated candidate pending deeper follow-up).
+  * **`MBA0001`–`MBA0006` (`30–46` valid / `46–56` unseen frames):** All `6/6` **`PASS`** (`z_cal = 8.90–15.84`, `min_z_lobo_cal = 6.73–13.77`).
+* **Gate C (`20`-Cone Multi-Rotation Nulls & `1,400` Raw-Frame Injections):**
+  * `20` rotated null cones (`3.0''/hr`) yielded `1` raw survivor (`0.05`/cone, dossier tier `PASS`; survey tier `UNDERPOWERED` `< 60` cones).
+  * Raw-frame injections (`100` per bin, 95% Wilson CI width `<= 0.189`) yield `VR = 25.8` completeness of `61%` (`[51.2%, 70.0%]`) for KBOs (`3''/hr`) and `63%` (`[53.2%, 71.8%]`) for MBAs (`26''/hr`), dropping to `33%–35%` at `VR = 26.0`.
+
+---
+
+## 5. Caveats & Open Follow-Up
 
 * **Short-arc orbit degeneracy:** A single 2–6 hour sequence constrains the sky-plane angular rate $(\dot{\alpha}\cos\delta, \dot{\delta})$ and gives an approximate heliocentric distance $d$, but cannot uniquely determine orbital eccentricity or inclination without multi-night recovery.
 * **Trailing loss for MBAs:** Fast-moving Main Belt Asteroids ($\sim 25\text{–}40''\,\text{hr}^{-1}$) can trail across multiple pixels within a single 120–300 s exposure, reducing point-source matched-filter efficiency compared with slower KBOs ($1\text{–}5''\,\text{hr}^{-1}$).

@@ -187,3 +187,14 @@ def test_build_ecliptic_wcs_velocity_grid_rotates_null_control() -> None:
     null = build_ecliptic_wcs_velocity_grid(w, (1000, 1000), null_control=True)
     assert sci.shape == null.shape
     np.testing.assert_allclose(np.mean(sci, axis=0), -np.mean(null, axis=0), rtol=1e-2, atol=1e-2)
+
+
+def test_subpixel_peak_offset_recovers_fractional_shift() -> None:
+    from src.shift_stack import subpixel_peak_offset
+
+    yy, xx = np.mgrid[0:15, 0:15]
+    img = np.exp(-0.5 * (((xx - 7.3) ** 2 + (yy - 6.75) ** 2) / 1.5**2))
+    iy, ix = np.unravel_index(int(np.argmax(img)), img.shape)
+    dy, dx = subpixel_peak_offset(img, iy, ix)
+    assert abs((iy + dy) - 6.75) < 0.08
+    assert abs((ix + dx) - 7.3) < 0.08
