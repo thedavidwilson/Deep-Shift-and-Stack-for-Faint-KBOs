@@ -159,5 +159,89 @@ def verify_hdu2_sci0000() -> None:
         print(f"Saved verification figure to {out_fig}")
 
 
+def check_refined_71f_previous_night() -> None:
+    """Check 2022-05-26 dark frames at the exact 71-frame refined KBO0001 prediction."""
+    warnings.filterwarnings("ignore")
+    # Refined 71-frame solution at MJD 59726.053657
+    mjd0 = 59726.053657
+    ra0, dec0 = 214.868638, -12.445213
+    dra_hr = -3.070 / (3600.0 * np.cos(np.deg2rad(dec0)))
+    ddec_hr = 0.948 / 3600.0
+
+    m26 = pd.read_csv("data/recovery_20220525_hdu2_manifest.csv")
+    m26 = m26[m26["sky_median"] < 1500].sort_values("mjd").reset_index(drop=True)
+    mjd26 = float(m26["mjd"].mean()) + 120.0 / 172800.0
+    dt_hr = (mjd26 - mjd0) * 24.0
+    c_pred = SkyCoord(
+        ra=(ra0 + dra_hr * dt_hr) * u.deg,
+        dec=(dec0 + ddec_hr * dt_hr) * u.deg,
+        frame="icrs",
+    )
+    print(
+        f"Refined 71-frame prediction on 2022-05-26 (dt={dt_hr:.2f} hr, MJD={mjd26:.6f}): "
+        f"RA={c_pred.ra.deg:.6f}, Dec={c_pred.dec.deg:.6f}"
+    )
+
+    m27 = pd.read_csv("data/photometric_manifest_hdu2.csv").sort_values("mjd").reset_index(drop=True)
+    w27_full = WCS(fits.getheader(m27.loc[0, "sci_path"], 1))
+    px_p, py_p = w27_full.world_to_pixel(c_pred)
+    cx, cy = int(round(float(px_p))), int(round(float(py_p)))
+    y0, y1, x0, x1 = cy - 40, cy + 40, cx - 40, cx + 40
+    h, w = 80, 80
+
+    def load(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+        scis, wts = [], []
+        for _, r in df.iterrows():
+            with (
+                fits.open(r["sci_path"]) as hs,
+                fits.open(r["wt_path"]) as hw,
+                fits.open(r["dq_path"]) as hd,
+            ):
+                s = np.asarray(hs[1].data, float)
+                wt = np.asarray(hw[1].data, float)
+                dq = np.asarray(hd[1].data, int)
+                sw = WCS(hs[1].header)
+            g = np.isfinite(s) & np.isfinite(wt) & (wt > 0) & (dq == 0)
+            sky = float(np.median(s[g]))
+            mat, off = _fit_wcs_affine_matrix(w27_full, sw, h, w, y0, x0)
+            sa = affine_transform(np.where(g, s - sky, 0.0), mat, offset=off, output_shape=(h, w), order=1)
+            wa = affine_transform(np.where(g, wt, 0.0), mat, offset=off, output_shape=(h, w), order=0)
+            ma = affine_transform(g.astype(float), mat, offset=off, output_shape=(h, w), order=0) > 0.5
+            v = ma & np.isfinite(sa) & (wa > 0)
+            scis.append(np.where(v, sa, np.nan))
+            wts.append(np.where(v, wa, 0.0))
+        return np.stack(scis, 0), np.stack(wts, 0)
+
+    s27, _ = load(m27)
+    s26, w26 = load(m26)
+    med27 = np.nanmedian(s27, axis=0)
+    bg_mad = float(1.4826 * np.nanmedian(np.abs(med27 - np.nanmedian(med27))))
+    mask = binary_dilation(np.isfinite(med27) & (np.abs(med27) > 5.0 * bg_mad), iterations=4)
+
+    diff26 = s26 - med27[None, :, :]
+    diff26[:, mask] = np.nan
+    w26m = np.where(np.isfinite(diff26), w26 / (1.0 + np.pi / 40.0), 0.0)
+
+    psf = gaussian_psf(3.4, 15)
+    pf = psf[::-1, ::-1]
+    p2f = (psf**2)[::-1, ::-1]
+    psi = np.sum(
+        [fftconvolve(np.where(np.isfinite(diff26[i]), diff26[i], 0.0) * w26m[i], pf, mode="same") for i in range(len(m26))],
+        axis=0,
+    )
+    phi = np.sum(
+        [np.maximum(fftconvolve(w26m[i], p2f, mode="same"), 0.0) for i in range(len(m26))],
+        axis=0,
+    )
+    snr = np.where(phi > 0, psi / np.sqrt(np.where(phi > 0, phi, 1.0)), np.nan)
+    sub = snr[25:56, 25:56]
+    iy, ix = np.unravel_index(int(np.nanargmax(sub)), sub.shape)
+    print(
+        f"Peak within +/-15 px (+/-4 arcsec) of exact 71-frame prediction: "
+        f"S/N = {sub[iy, ix]:.2f} sigma at dx={ix - 15:+d} px, dy={iy - 15:+d} px "
+        f"(masked_frac={float(np.mean(mask[25:56, 25:56])):.2f})"
+    )
+
+
 if __name__ == "__main__":
-    verify_hdu2_sci0000()
+    check_refined_71f_previous_night()
