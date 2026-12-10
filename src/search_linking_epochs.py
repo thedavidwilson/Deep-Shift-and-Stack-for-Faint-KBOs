@@ -17,6 +17,13 @@ import requests
 
 from src.clear_package_mbas import _find_field, query_jpl_sb_ident
 from src.preprocess import load_and_align_sequence
+from src.referee_gates import (
+    _forced_track_stats,
+    _load_aligned_hdu_crop,
+    classify_gate_a,
+    classify_gate_b,
+    compute_solar_elongation_and_bound_limits,
+)
 from src.shift_stack import (
     _shift_stack_single_velocity_numpy,
     cluster_candidates_4d,
@@ -356,6 +363,120 @@ def verify_2021_linking_candidates(
     print("Saved figures/link21_sci0000_verification.png")
 
 
+def run_gate_ab_link21(
+    manifest_94_csv: Path = Path("data/linking_20210516_hdu15_94f_manifest.csv"),
+    manifest_disc_csv: Path = Path("data/linking_20210516_hdu15_manifest.csv"),
+    cand_csv: Path = Path("data/linking_20210516_hdu15_candidates.csv"),
+    out_json: Path = Path("reports/link21_gate_ab_results.json"),
+) -> dict[str, object]:
+    """Run strict Gate A/B disjoint verification on 2021-05-16 HDU 15 / link21_sci_0000."""
+    import json
+    from astropy.io import fits
+    from astropy.wcs import WCS
+    from scipy.ndimage import binary_dilation
+
+    m_all = pd.read_csv(manifest_94_csv).sort_values("mjd").reset_index(drop=True)
+    m_disc = pd.read_csv(manifest_disc_csv).sort_values("mjd").reset_index(drop=True)
+    disc_stems = set(m_disc["exp_stem"].astype(str))
+    mjd_anchor = float(m_disc.loc[0, "mjd"])  # 2021-05-17T00:00:29Z
+
+    # Disjoint 3-frame template from start of night (23:18-23:23 UTC)
+    m_tmpl = m_all.iloc[:3].reset_index(drop=True)
+    tmpl_stems = set(m_tmpl["exp_stem"].astype(str))
+    # Disjoint held-out science frames after discovery window (01:40-03:09 UTC, >=1.6 hr from template)
+    m_ho = m_all[(~m_all["exp_stem"].astype(str).isin(disc_stems | tmpl_stems)) & (m_all["mjd"] > m_disc["mjd"].max())].reset_index(drop=True)
+
+    y0, y1, x0, x1 = 100, 3994, 50, 1996
+    h, w = y1 - y0, x1 - x0
+    w_ref_full = WCS(fits.getheader(m_disc.loc[0, "sci_path"], 1))
+    w_crop = w_ref_full.slice((slice(y0, y1), slice(x0, x1)))
+
+    s_tmpl, _ = _load_aligned_hdu_crop(m_tmpl, 1, w_ref_full, y0, y1, x0, x1)
+    med_tmpl = np.nanmedian(s_tmpl, axis=0)
+    bg_med = float(np.nanmedian(med_tmpl))
+    bg_mad = float(1.4826 * np.nanmedian(np.abs(med_tmpl - bg_med)))
+    star_mask = binary_dilation(np.isfinite(med_tmpl) & (np.abs(med_tmpl - bg_med) > 5.0 * bg_mad), iterations=4)
+    eff_area_deg2 = float(np.sum(~star_mask) * (0.263 / 3600.0) ** 2)
+
+    s_ho, w_ho = _load_aligned_hdu_crop(m_ho, 1, w_ref_full, y0, y1, x0, x1)
+    diff_ho = s_ho - med_tmpl[None, :, :]
+    diff_ho[:, star_mask] = np.nan
+    var_ho = np.where(np.isfinite(diff_ho) & (w_ho > 0), (1.0 / np.where(w_ho > 0, w_ho, 1.0)) * 1.449, np.nan)
+    psf = gaussian_psf(4.13, 15)
+    psi_ho, phi_ho, val_ho = compute_matched_filter_maps(diff_ho, var_ho, psf)
+
+    top = pd.read_csv(cand_csv).iloc[0]
+    ra0, dec0 = float(top["ra_deg"]), float(top["dec_deg"])
+    dra_as, ddec_as = float(top["dra_cosdec_as_hr"]), float(top["ddec_as_hr"])
+    px0, py0 = w_crop.world_to_pixel(SkyCoord(ra0 * u.deg, dec0 * u.deg))
+    px1, py1 = w_crop.world_to_pixel(
+        SkyCoord(
+            (ra0 + dra_as / (3600.0 * np.cos(np.deg2rad(dec0)))) * u.deg,
+            (dec0 + ddec_as / 3600.0) * u.deg,
+        )
+    )
+    vx_c, vy_c = float(px1 - px0), float(py1 - py0)
+    ts_ho = (m_ho["mjd"].to_numpy() - mjd_anchor) * 24.0
+
+    # Gate B: >= 240 independent blank tracks at exact (vx_c, vy_c)
+    blank_zs, blank_lobos, blank_rhos = [], [], []
+    for gy in range(200, h - 200, 110):
+        for gx in range(120, w - 120, 95):
+            if star_mask[gy, gx]:
+                continue
+            st = _forced_track_stats(psi_ho, phi_ho, val_ho, ts_ho, float(gx), float(gy), vx_c, vy_c)
+            if st["n_valid"] >= 25 and np.isfinite(st["z_raw"]):
+                blank_zs.append(float(st["z_raw"]))
+                if np.isfinite(st["min_z_lobo"]):
+                    blank_lobos.append(float(st["min_z_lobo"]))
+                if np.isfinite(st["lag1_rho"]):
+                    blank_rhos.append(float(st["lag1_rho"]))
+            if len(blank_zs) >= 260:
+                break
+        if len(blank_zs) >= 260:
+            break
+
+    bz = np.asarray(blank_zs, dtype=float)
+    mean_z = float(np.mean(bz))
+    std_z = float(np.std(bz, ddof=1))
+    status_b = classify_gate_b(mean_z, std_z, len(blank_zs))
+    sigma_emp = std_z if std_z > 0 else 1.0
+
+    # Gate A on link21_sci_0000
+    st_c = _forced_track_stats(psi_ho, phi_ho, val_ho, ts_ho, float(px0), float(py0), vx_c, vy_c)
+    z_raw = float(st_c["z_raw"])
+    z_cal = z_raw / sigma_emp
+    min_lobo_cal = float(st_c["min_z_lobo"]) / sigma_emp
+    status_a = classify_gate_a(z_cal, min_lobo_cal, int(st_c["n_valid"]))
+    elong = compute_solar_elongation_and_bound_limits(ra0, dec0, mjd_anchor, float(top["rate_as_hr"]))
+
+    res = {
+        "gate_b": {
+            "n_blank_tracks": len(blank_zs),
+            "mean_z": round(mean_z, 3),
+            "std_z": round(std_z, 3),
+            "median_lag1_rho": round(float(np.median(blank_rhos)), 3) if blank_rhos else np.nan,
+            "effective_area_deg2": round(eff_area_deg2, 5),
+            "status": status_b,
+        },
+        "gate_a": {
+            "id": "link21_sci_0000",
+            "n_heldout_frames": len(m_ho),
+            "n_valid_heldout": int(st_c["n_valid"]),
+            "z_raw": round(z_raw, 2),
+            "sigma_emp": round(sigma_emp, 3),
+            "z_cal": round(z_cal, 2),
+            "min_z_lobo_cal": round(min_lobo_cal, 2),
+            "status": status_a,
+            **elong,
+        },
+    }
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    print("LINK21 GATE A/B:", json.dumps(res, indent=2))
+    return res
+
+
 if __name__ == "__main__":
     if not Path("data/archival_linking_nights.csv").exists():
         find_archival_linking_nights()
@@ -363,4 +484,4 @@ if __name__ == "__main__":
         evaluate_bound_orbit_linking_overlap()
     if not Path("data/linking_20210516_hdu15_candidates.csv").exists():
         search_2021_linking_hdu15()
-    verify_2021_linking_candidates()
+    run_gate_ab_link21()

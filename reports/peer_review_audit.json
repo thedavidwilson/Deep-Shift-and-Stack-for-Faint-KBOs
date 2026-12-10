@@ -54,10 +54,10 @@
     {
       "flagged_words": [],
       "flagged_phrases": [],
-      "em_dashes": 37,
-      "sentence_count": 29,
-      "mean_sentence_words": 44.0,
-      "stdev_sentence_words": 40.0,
+      "em_dashes": 39,
+      "sentence_count": 37,
+      "mean_sentence_words": 42.1,
+      "stdev_sentence_words": 37.0,
       "duplicate_sentences": [],
       "file_path": "docs\\results.md"
     },

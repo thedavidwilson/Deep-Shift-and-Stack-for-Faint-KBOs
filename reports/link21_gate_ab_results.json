@@ -1,0 +1,25 @@
+{
+  "gate_b": {
+    "n_blank_tracks": 260,
+    "mean_z": 0.101,
+    "std_z": 2.624,
+    "median_lag1_rho": 0.244,
+    "effective_area_deg2": 0.03893,
+    "status": "FAIL"
+  },
+  "gate_a": {
+    "id": "link21_sci_0000",
+    "n_heldout_frames": 37,
+    "n_valid_heldout": 34,
+    "z_raw": 9.39,
+    "sigma_emp": 2.624,
+    "z_cal": 3.58,
+    "min_z_lobo_cal": 2.65,
+    "status": "FAIL",
+    "solar_elongation_deg": 159.69,
+    "opp_cos_factor": 0.9378,
+    "d_circ_au": 40.2,
+    "d_bound_min_au": 33.0,
+    "d_bound_max_au": 49.1
+  }
+}
