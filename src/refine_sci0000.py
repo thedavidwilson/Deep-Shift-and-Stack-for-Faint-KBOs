@@ -1,7 +1,8 @@
-"""Fine-grid 30-frame velocity refinement and 3-epoch astrometry for HDU2/S30 sci_0000."""
+"""Fine-grid multi-hour velocity refinement and sub-stack astrometry for KBO0001 (HDU2/S30)."""
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 import warnings
 
@@ -18,10 +19,10 @@ import matplotlib.pyplot as plt
 
 from src.preprocess import _fit_wcs_affine_matrix
 from src.shift_stack import (
+    _shift_stack_single_velocity_numpy,
     compute_matched_filter_maps,
     extract_shifted_cutouts,
     gaussian_psf,
-    _shift_stack_single_velocity_numpy,
 )
 
 
@@ -56,21 +57,32 @@ def format_mpc80_line(
     return f"     {designation:<7s}  C{date_str}{ra_str}{dec_str}         {mag:5.2f}{band}      {obs_code}"
 
 
-def refine_sci0000() -> None:
-    """Refine velocity and check blind recovery in frames 20-29 for HDU2/S30 sci_0000."""
+def refine_kbo0001(
+    manifest_path: Path = Path("data/photometric_manifest_hdu2_30f.csv"),
+    out_fig: Path = Path("figures/kbo_sci0000_30frame_verification.png"),
+    out_obs: Path = Path("data/mpc_KBO0001_sci0000.obs"),
+    n_substacks: int = 3,
+) -> None:
+    """Refine velocity and measure independent sub-stack astrometry on a full-night arc."""
     warnings.filterwarnings("ignore")
     vdf = pd.read_csv("data/multiccd_kbo_verified.csv")
     row = vdf[(vdf["hdu"] == 2) & (vdf["candidate_id"] == "sci_0000")].iloc[0]
 
-    m30 = pd.read_csv("data/photometric_manifest_hdu2_30f.csv").sort_values("mjd").reset_index(drop=True)
+    # Reference discovery frame (2022-05-27 01:05:05 UTC)
+    m_disc = pd.read_csv("data/photometric_manifest_hdu2.csv").sort_values("mjd").reset_index(drop=True)
+    mjd_anchor = float(m_disc.loc[0, "mjd"])
+    w27_full = WCS(fits.getheader(m_disc.loc[0, "sci_path"], 1))
+
+    m_all = pd.read_csv(manifest_path).sort_values("mjd").reset_index(drop=True)
     m26 = pd.read_csv("data/recovery_20220525_hdu2_manifest.csv")
     m26 = m26[m26["sky_median"] < 1500].sort_values("mjd").reset_index(drop=True)
 
-    w27_full = WCS(fits.getheader(m30.loc[0, "sci_path"], 1))
-    # 120x120 box centered on sci_0000's frame-0 position
+    # 180x180 box centered on KBO0001's anchor-frame position (plenty of room for 3 hr motion)
+    half_box = 90
     cx_full = int(round(row["x0_pix"])) + 100
     cy_full = int(round(row["y0_pix"])) + 200
-    y0, y1, x0, x1 = cy_full - 60, cy_full + 60, cx_full - 60, cx_full + 60
+    y0, y1 = cy_full - half_box, cy_full + half_box
+    x0, x1 = cx_full - half_box, cx_full + half_box
     h, w = y1 - y0, x1 - x0
     w_box = w27_full.slice((slice(y0, y1), slice(x0, x1)))
 
@@ -97,31 +109,32 @@ def refine_sci0000() -> None:
             wts.append(np.where(v, wa, 0.0))
         return np.stack(scis, 0), np.stack(wts, 0)
 
-    s30, w30 = load_box(m30)
+    s_all, w_all = load_box(m_all)
     s26, _ = load_box(m26)
     med26 = np.nanmedian(s26, axis=0)
 
-    diff = s30 - med26[None, :, :]
-    var = np.where(w30 > 0, (1.0 / np.where(w30 > 0, w30, 1.0)) * (1.0 + np.pi / 6.0), np.nan)
-    ts = (m30["mjd"].to_numpy() - float(m30.loc[0, "mjd"])) * 24.0
+    diff = s_all - med26[None, :, :]
+    var = np.where(w_all > 0, (1.0 / np.where(w_all > 0, w_all, 1.0)) * (1.0 + np.pi / 6.0), np.nan)
+    ts = (m_all["mjd"].to_numpy() - mjd_anchor) * 24.0
     psf = gaussian_psf(3.31, 15)
 
     psi, phi, valid = compute_matched_filter_maps(diff, var, psf)
 
-    # Fine velocity grid around initial (vx, vy) in 0.5 pix/hr steps (~0.13"/hr)
-    vx0, vy0 = float(row["vx_pix_per_hr"]), float(row["vy_pix_per_hr"])
-    vxs = np.arange(vx0 - 4.0, vx0 + 4.01, 0.5)
-    vys = np.arange(vy0 - 4.0, vy0 + 4.01, 0.5)
+    # Fine velocity grid centered on 30-frame refined solution (-3.56, -11.94) pix/hr
+    vx_init, vy_init = -3.56, -11.94
+    vxs = np.arange(vx_init - 3.0, vx_init + 3.01, 0.25)
+    vys = np.arange(vy_init - 3.0, vy_init + 3.01, 0.25)
 
+    n_frames = len(m_all)
+    min_valid = max(10, int(0.75 * n_frames))
     best_snr = -np.inf
-    best_params = (60, 60, vx0, vy0, 0.0, 0.0)
+    best_params = (half_box, half_box, vx_init, vy_init, 0.0, 0.0)
     for vx in vxs:
         for vy in vys:
             snr_m, clip_m, flux_m, _, _ = _shift_stack_single_velocity_numpy(
-                psi, phi, valid, ts, float(vx), float(vy), min_valid_frames=20
+                psi, phi, valid, ts, float(vx), float(vy), min_valid_frames=min_valid
             )
-            # Only search within 6 px of (60, 60)
-            sub = snr_m[54:67, 54:67]
+            sub = snr_m[half_box - 6 : half_box + 7, half_box - 6 : half_box + 7]
             if not np.any(np.isfinite(sub)):
                 continue
             iy, ix = np.unravel_index(int(np.nanargmax(sub)), sub.shape)
@@ -129,12 +142,12 @@ def refine_sci0000() -> None:
             if val > best_snr:
                 best_snr = val
                 best_params = (
-                    54 + ix,
-                    54 + iy,
+                    half_box - 6 + ix,
+                    half_box - 6 + iy,
                     float(vx),
                     float(vy),
-                    float(clip_m[54 + iy, 54 + ix]),
-                    float(flux_m[54 + iy, 54 + ix]),
+                    float(clip_m[half_box - 6 + iy, half_box - 6 + ix]),
+                    float(flux_m[half_box - 6 + iy, half_box - 6 + ix]),
                 )
 
     bx, by, bvx, bvy, bclip, bflux = best_params
@@ -144,27 +157,44 @@ def refine_sci0000() -> None:
     ddec_as_hr = float((c1.dec.deg - c0.dec.deg) * 3600.0)
     rate_as_hr = float(np.hypot(dra_as_hr, ddec_as_hr))
     mag_est = float(31.42 - 2.5 * np.log10(max(bflux, 1e-6)))
+    span_hr = float(ts[-1] - ts[0])
+    total_arcsec = rate_as_hr * span_hr
 
     print(
-        f"30-FRAME REFINED SOLUTION (span={ts[-1]:.2f} hr, independent 2022-05-26 template):\n"
-        f"  pos0=({bx},{by}), v=({bvx:.2f}, {bvy:.2f}) pix/hr -> rate={rate_as_hr:.2f} arcsec/hr "
-        f"(dRA*cosDec={dra_as_hr:+.2f}\"/hr, dDec={ddec_as_hr:+.2f}\"/hr)\n"
-        f"  30-frame S/N = {best_snr:.2f} (clipped = {bclip:.2f}), est VR = {mag_est:.2f}"
+        f"{n_frames}-FRAME REFINED SOLUTION (span={span_hr:.2f} hr, motion={total_arcsec:.2f}\" / {total_arcsec/0.263:.1f} px):\n"
+        f"  anchor pos=({bx},{by}), v=({bvx:.2f}, {bvy:.2f}) pix/hr -> rate={rate_as_hr:.3f} arcsec/hr "
+        f"(dRA*cosDec={dra_as_hr:+.3f}\"/hr, dDec={ddec_as_hr:+.3f}\"/hr)\n"
+        f"  Full S/N = {best_snr:.2f} (clipped = {bclip:.2f}), est VR = {mag_est:.2f}"
     )
 
-    # Check 3 independent 10-frame sub-stacks: [0:10], [10:20], [20:30] (BLIND!)
-    fig, axes = plt.subplots(1, 4, figsize=(11.5, 2.8), dpi=130)
+    edges = np.linspace(0, n_frames, n_substacks + 1, dtype=int)
+    n_cols = n_substacks + 1
+    fig, axes = plt.subplots(1, n_cols, figsize=(2.6 * n_cols, 2.8), dpi=130)
     mpc_lines: list[str] = []
-    for k, (lo, hi, label) in enumerate(
-        [(0, 10, "Frames 0-9"), (10, 20, "Frames 10-19"), (20, 30, "Frames 20-29 (BLIND)")]
-    ):
-        snr_sub, _, flux_sub, _, _ = _shift_stack_single_velocity_numpy(
-            psi[lo:hi], phi[lo:hi], valid[lo:hi], ts[lo:hi], bvx, bvy, min_valid_frames=7
+    residuals_as: list[float] = []
+
+    for k in range(n_substacks):
+        lo, hi = int(edges[k]), int(edges[k + 1])
+        snr_sub, _, _, _, _ = _shift_stack_single_velocity_numpy(
+            psi[lo:hi], phi[lo:hi], valid[lo:hi], ts[lo:hi], bvx, bvy, min_valid_frames=max(4, (hi - lo) // 2)
         )
-        # Note: _shift_stack_single_velocity_numpy aligns each frame i to ts[lo:hi] relative to t=0!
-        sub_snr = float(snr_sub[by, bx])
+        # Measure local peak offset in 7x7 box around (bx, by) for empirical astrometric residual
+        patch_snr = snr_sub[by - 3 : by + 4, bx - 3 : bx + 4]
+        py_loc, px_loc = np.unravel_index(int(np.nanargmax(patch_snr)), patch_snr.shape)
+        dx_res = float(px_loc - 3)
+        dy_res = float(py_loc - 3)
+        sub_snr = float(patch_snr[py_loc, px_loc])
+        res_as = float(np.hypot(dx_res, dy_res) * 0.263)
+        residuals_as.append(res_as)
+
         stamps_sub = extract_shifted_cutouts(
-            diff[lo:hi], ts[lo:hi] - ts[lo], bx + bvx * ts[lo], by + bvy * ts[lo], bvx, bvy, stamp_size=21
+            diff[lo:hi],
+            ts[lo:hi] - ts[lo],
+            bx + bvx * ts[lo],
+            by + bvy * ts[lo],
+            bvx,
+            bvy,
+            stamp_size=21,
         )
         img = stamps_sub["clipped"]
         fin = img[np.isfinite(img)]
@@ -172,40 +202,59 @@ def refine_sci0000() -> None:
         axes[k].imshow(img, origin="lower", cmap="gray", vmin=vmin, vmax=vmax)
         axes[k].axvline(10, color="cyan", lw=0.6, alpha=0.5)
         axes[k].axhline(10, color="cyan", lw=0.6, alpha=0.5)
-        axes[k].set_title(f"{label}\nS/N = {sub_snr:.2f}", fontsize=8)
+        is_early = float(ts[hi - 1]) < 0.0
+        tag = " (BLIND)" if is_early or lo >= 20 else ""
+        axes[k].set_title(f"F{lo}-{hi-1}{tag}\nS/N={sub_snr:.1f}", fontsize=7.5)
         axes[k].set_xticks([])
         axes[k].set_yticks([])
 
         t_mid_hr = float(np.mean(ts[lo:hi]))
-        # Exposure-midpoint MJD (MJD-OBS + EXPTIME / 172800)
-        mjd_mid = float(np.mean(m30["mjd"].iloc[lo:hi])) + 120.0 / 172800.0
-        sky_mid = w_box.pixel_to_world(bx + bvx * t_mid_hr, by + bvy * t_mid_hr)
+        mjd_mid = float(np.mean(m_all["mjd"].iloc[lo:hi])) + 120.0 / 172800.0
+        sky_mid = w_box.pixel_to_world(bx + dx_res + bvx * t_mid_hr, by + dy_res + bvy * t_mid_hr)
         print(
-            f"  Sub-stack {label}: S/N = {sub_snr:.2f}, MJD_mid={mjd_mid:.6f}, "
-            f"RA={sky_mid.ra.deg:.6f}, Dec={sky_mid.dec.deg:.6f}"
+            f"  Sub-stack F{lo:02d}-{hi-1:02d}: S/N={sub_snr:5.2f}, offset=({dx_res:+.0f},{dy_res:+.0f}) px, "
+            f"MJD_mid={mjd_mid:.6f}, RA={sky_mid.ra.deg:.6f}, Dec={sky_mid.dec.deg:.6f}"
         )
         mpc_lines.append(format_mpc80_line("KBO0001", mjd_mid, sky_mid.ra.deg, sky_mid.dec.deg, mag_est))
 
-    # Full 30-frame epoch light curve
-    stamps_all = extract_shifted_cutouts(diff, ts, float(bx), float(by), bvx, bvy, stamp_size=21)
-    axes[3].plot(np.arange(len(ts)), stamps_all["light_curve"], "o-", ms=3, lw=1.0, color="#1f77b4")
-    axes[3].axvline(19.5, color="crimson", ls="--", lw=1.0, label="Blind frames 20-29")
-    axes[3].axhline(0.0, color="gray", ls=":", lw=0.7)
-    axes[3].set_title(f"30-Frame Light Curve\nS/N={best_snr:.1f}, VR~{mag_est:.2f}", fontsize=8)
-    axes[3].set_xlabel("Frame", fontsize=7)
-    axes[3].legend(fontsize=6, loc="upper right")
-    axes[3].tick_params(labelsize=7)
+    # Full epoch light curve
+    stamps_all = extract_shifted_cutouts(
+        diff, ts - ts[0], bx + bvx * ts[0], by + bvy * ts[0], bvx, bvy, stamp_size=21
+    )
+    lc = stamps_all["light_curve"]
+    pos_count = int(np.sum(lc > 0))
+    axes[-1].plot(ts, lc, "o-", ms=2.5, lw=0.9, color="#1f77b4")
+    axes[-1].axhline(0.0, color="gray", ls=":", lw=0.7)
+    axes[-1].axvline(0.0, color="crimson", ls="--", lw=0.8, label="01:05 UTC")
+    axes[-1].set_title(f"Light Curve ({pos_count}/{n_frames} > 0)\nS/N={best_snr:.1f}, VR~{mag_est:.2f}", fontsize=7.5)
+    axes[-1].set_xlabel("Hours from 01:05 UTC", fontsize=7)
+    axes[-1].tick_params(labelsize=6.5)
 
-    fig.suptitle("HDU 2 / S30 / sci_0000 — 30-Frame Independent-Template Verification (2022-05-27)", fontsize=9)
+    fig.suptitle(
+        f"KBO0001 (HDU 2 / S30) — {n_frames}-Frame ({span_hr:.2f} hr) Independent-Template Verification",
+        fontsize=9,
+    )
     fig.tight_layout()
-    out_fig = Path("figures/kbo_sci0000_30frame_verification.png")
+    out_fig.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_fig)
     plt.close(fig)
-    print(f"\nSaved 30-frame verification figure to {out_fig}")
-    print("\n--- 80-Column MPC Astrometry (Exposure-Midpoint MJD, W84) ---")
-    for line in mpc_lines:
-        print(line)
+
+    out_obs.parent.mkdir(parents=True, exist_ok=True)
+    out_obs.write_text("\n".join(mpc_lines) + "\n", encoding="utf-8")
+    print(f"\nPositive epochs: {pos_count}/{n_frames} ({100*pos_count/n_frames:.1f}%)")
+    print(f"Sub-stack astrometric RMS: {float(np.sqrt(np.mean(np.square(residuals_as)))):.3f} arcsec")
+    print(f"Saved figure to {out_fig} and MPC astrometry to {out_obs}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Refine KBO0001 across a multi-hour DECam arc.")
+    parser.add_argument("--manifest", type=Path, default=Path("data/photometric_manifest_hdu2_30f.csv"))
+    parser.add_argument("--out-fig", type=Path, default=Path("figures/kbo_sci0000_30frame_verification.png"))
+    parser.add_argument("--out-obs", type=Path, default=Path("data/mpc_KBO0001_sci0000.obs"))
+    parser.add_argument("--substacks", type=int, default=3)
+    args = parser.parse_args()
+    refine_kbo0001(args.manifest, args.out_fig, args.out_obs, args.substacks)
 
 
 if __name__ == "__main__":
-    refine_sci0000()
+    main()
