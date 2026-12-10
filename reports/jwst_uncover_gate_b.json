@@ -1,0 +1,9 @@
+{
+  "n_blank_tracks": 240,
+  "mean_z": -0.627,
+  "std_z": 1.633,
+  "effective_area_arcmin2": 0.843,
+  "solar_elongation_deg": 113.53,
+  "ab_zeropoint_1mjysr": 28.033,
+  "status": "FAIL"
+}

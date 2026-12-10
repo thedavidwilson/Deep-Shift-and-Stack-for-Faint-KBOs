@@ -9,6 +9,7 @@ This page lists the astronomy, survey, instrumentation, and software acronyms us
 | Acronym | Spelled Out | Brief Description |
 | :--- | :--- | :--- |
 | **A&A** | Astronomy & Astrophysics | Peer-reviewed European journal for astronomy and astrophysics research. |
+| **AB** | Oke & Gunn AB Magnitude System | Flux-density magnitude scale referenced to 3631 Jy ($m_{\text{AB}} = -2.5\log_{10}(f_\nu / 3631\,\text{Jy})$). |
 | **ADES** | Astrometry Data Exchange Standard | International Astronomical Union XML/PSV format for submitting minor-body astrometry to the Minor Planet Center. |
 | **ADQL** | Astronomical Data Query Language | SQL-like query language used by Virtual Observatory TAP archives such as the NOIRLab Astro Data Archive. |
 | **AI** | Artificial Intelligence | Machine-learning models used here for multimodal cutout embedding and real/bogus candidate vetting. |

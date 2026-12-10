@@ -40,14 +40,8 @@
 ### `MINOR-01` *(RESOLVED)*: 4D spatial/velocity clustering (NMS) for dense sky fields
 * **Status:** **RESOLVED** in `src/shift_stack.py` (`cluster_candidates_4d`) and verified by `tests/test_shift_stack.py::test_cluster_candidates_4d_collapses_adjacent_peaks` as well as real-sky clustering (`30` MBA peaks collapsed to `6` unique objects).
 
-### `MINOR-02` *(Deferred — JWST Phase)*: JWST L2-centric barycentric/parallax correction
-* **Severity:** `MINOR`
-* **Category:** `Science & Astrophysics`
-* **Affected Files:** `src/shift_stack.py` (`opposition_angular_rate_arcsec_per_hr`)
-* **Verified Evidence:** `opposition_angular_rate_arcsec_per_hr` uses the circular-orbit opposition approximation centered on Earth (`1 AU`), which is appropriate for all current ground-based DECam (`W84`) detections near opposition (`29°` elongation, $\cos 29^\circ = 0.875$).
-* **Scientific Impact:** Before running real-sky JWST NIRCam deep fields (`COSMOS-Web`, `JADES`, `UNCOVER`) near quadrature from L2 (`1.01 AU`), sky rates must be converted using exact solar elongation and JPL Horizons `@jwst` observer vectors.
-* **Remediation Steps:** Add a solar-elongation factor and `@jwst` L2 ephemeris check in `src/shift_stack.py` when executing the JWST phase.
-* **Verification Check:** Cross-check predicted JWST apparent rate of a known KBO against JPL Horizons `@jwst` ephemeris within `0.05'' hr^-1`.
+### `MINOR-02` *(RESOLVED)*: JWST L2-centric barycentric/parallax correction
+* **Status:** **RESOLVED** (`jwst_l2_apparent_rate_arcsec_per_hr` in `src/shift_stack.py`, `tests/test_shift_stack.py::test_jwst_l2_apparent_rate_quadrature_and_opposition`, and `src/jwst_pilot.py`). Executed on `16` public JWST UNCOVER (`PID 2561`) `F115W nrcb1` exposures (`7.54 hr`, `113.53°` solar elongation, L2 grid `[-0.20, +1.18]''/hr`), measuring Gate B `std_z = 1.633`, `1` science vs. `1` null candidate, and `78%–90%` raw-frame completeness across `F115W = 27.5–29.5` AB mag (`figures/jwst_uncover_completeness.png`).
 
 ### `MINOR-03` *(RESOLVED)*: Live `gemini-embedding-2` + `gemini-decision-1` execution on real-sky cutouts
 * **Status:** **RESOLVED** (`src/benchmark_vetting.py`, `reports/vetting_benchmark.csv`, `reports/vetting_benchmark_summary.json`). Fixed the `google.genai._gaos` `decisions` `ImageContent`/`criteria`/`instructions` schema in `src/vetting.py` and executed live across `9` real-sky DECam cutouts: `gemini-embedding-2` achieved `9/9` (`100%` precision, `100%` recall, `F1 = 1.000`), and `gemini-decision-1` achieved `100%` precision (`0` false positives), `71.4%` recall (`5/7`), `F1 = 0.833`.

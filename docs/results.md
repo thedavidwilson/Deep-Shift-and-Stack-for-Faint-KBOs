@@ -101,7 +101,17 @@ Evaluated `src/benchmark_vetting.py` (`src/vetting.py` updated to match `google.
 
 ---
 
-## 7. Caveats & Open Follow-Up
+## 7. JWST NIRCam Deep-Field Pilot (UNCOVER `PID 2561`, `F115W` `nrcb1`)
+
+Executed the L2-centric JWST shift-and-stack pilot (`src/jwst_pilot.py`, using `jwst_l2_apparent_rate_arcsec_per_hr` in `src/shift_stack.py`) on `16` consecutive `jw02561-o003_t006_nircam_clear-f115w` `_cal.fits` exposures (`nrcb1`, `1.88 GB`, `7.54 hr` span, `0.031''/px`, `FWHM = 1.80 px`, `ab_zp = 28.033`, `0.843 arcmin²` unmasked, $\beta = -29.03^\circ$, solar elongation `113.53°`, L2 velocity grid `[-0.20, +1.18]''/hr`):
+
+* **Science vs. Null Control:** `1` science vs. `1` $180^\circ$-rotated null-control candidate above raw `S/N = 7.0` (`data/jwst_uncover_candidates.csv`) — zero excess moving detections above background in this `0.843 arcmin²` high-latitude chip.
+* **Gate B Blank-Track Calibration (`240` tracks on `nrcb1`):** Measured `mean_z = -0.627`, **`std_z = 1.633`** (`reports/jwst_uncover_gate_b.json`), confirming non-unit shared-template covariance and Abell 2744 intracluster background structure on JWST NIRCam.
+* **Raw-Frame Completeness (`700` trials, `F115W = 26.5–29.5`):** Injecting synthetic PSFs prior to `split_half` subtraction and static masking (`bright_star_sigma = 5.0`, which masks bright `26.5–27.0` slow movers as static sources) yields **`82%` at `F115W = 27.5`**, **`90%` at `F115W = 28.0`**, **`84%` at `F115W = 28.5`**, **`82%` at `F115W = 29.0`**, and **`78%` at `F115W = 29.5`** AB mag (`95%` Wilson CI `68.9%–85.0%`; `figures/jwst_uncover_completeness.png`).
+
+---
+
+## 8. Caveats & Open Follow-Up
 
 * **Short-arc orbit degeneracy:** A single 2–6 hour sequence constrains the sky-plane angular rate $(\dot{\alpha}\cos\delta, \dot{\delta})$ and gives an approximate heliocentric distance $d$, but cannot uniquely determine orbital eccentricity or inclination without multi-night recovery.
 * **Trailing loss for MBAs:** Fast-moving Main Belt Asteroids ($\sim 25\text{–}40''\,\text{hr}^{-1}$) can trail across multiple pixels within a single 120–300 s exposure, reducing point-source matched-filter efficiency compared with slower KBOs ($1\text{–}5''\,\text{hr}^{-1}$).

@@ -13,6 +13,10 @@ import numpy as np
 from scipy.ndimage import maximum_filter, shift as ndimage_shift
 from scipy.signal import fftconvolve
 
+from src.model_router import enable_jax_cache
+
+enable_jax_cache()
+
 try:
     import jax
     import jax.numpy as jnp
@@ -58,6 +62,39 @@ def opposition_angular_rate_arcsec_per_hr(distance_au: np.ndarray | float) -> np
     omega_earth_arcsec_hr = omega_earth_rad_s * 206264.80624709636 * 3600.0
     rate = omega_earth_arcsec_hr * (1.0 - np.power(d, -0.5)) / (d - 1.0)
     return np.asarray(rate, dtype=float)
+
+
+def jwst_l2_apparent_rate_arcsec_per_hr(
+    distance_au: np.ndarray | float,
+    solar_elongation_deg: float,
+    l2_radius_au: float = 1.01,
+) -> np.ndarray:
+    """Apparent ecliptic retrograde rate (arcsec/hr; negative = prograde) from JWST at L2.
+
+    Accounts for L2's co-orbital heliocentric speed (1 AU/yr at ``l2_radius_au = 1.01 AU``)
+    and JWST's solar elongation ``solar_elongation_deg`` (typically 85--135 deg).
+    """
+    r = np.asarray(distance_au, dtype=float)
+    if np.any(r <= l2_radius_au):
+        raise ValueError("distance_au must exceed l2_radius_au.")
+
+    eps_rad = np.deg2rad(float(solar_elongation_deg))
+    cos_eps = float(np.cos(eps_rad))
+    sin_eps = float(np.sin(eps_rad))
+
+    # L2-to-target range via law of cosines: r^2 = r_L2^2 + Delta^2 + 2 r_L2 Delta cos(eps)
+    delta = -l2_radius_au * cos_eps + np.sqrt(np.maximum(0.0, r**2 - (l2_radius_au * sin_eps) ** 2))
+    sin_psi = (l2_radius_au * sin_eps) / r
+    cos_psi = np.sqrt(np.maximum(0.0, 1.0 - sin_psi**2))
+
+    # L2 co-rotates with Earth (same 1-yr angular rate omega_earth)
+    omega_earth_rad_s = np.sqrt(const.GM_sun / (const.au**3)).to_value(u.s**-1)
+    omega_body_rad_s = np.sqrt(const.GM_sun / ((r * const.au) ** 3)).to_value(u.s**-1)
+    conv = 206264.80624709636 * 3600.0
+
+    # Positive = retrograde (westward), negative = prograde (eastward)
+    v_tan_retro = -omega_earth_rad_s * l2_radius_au * cos_eps - omega_body_rad_s * r * cos_psi
+    return np.asarray((v_tan_retro / delta) * conv, dtype=float)
 
 
 def build_velocity_grid(

@@ -198,3 +198,14 @@ def test_subpixel_peak_offset_recovers_fractional_shift() -> None:
     dy, dx = subpixel_peak_offset(img, iy, ix)
     assert abs((iy + dy) - 6.75) < 0.08
     assert abs((ix + dx) - 7.3) < 0.08
+
+
+def test_jwst_l2_apparent_rate_quadrature_and_opposition() -> None:
+    from src.shift_stack import jwst_l2_apparent_rate_arcsec_per_hr
+
+    # At quadrature (90 deg), L2 reflex vanishes -> purely prograde (~ -0.6"/hr at 40 AU)
+    r_quad = float(jwst_l2_apparent_rate_arcsec_per_hr(40.0, solar_elongation_deg=90.0))
+    assert -1.0 < r_quad < -0.3
+    # At 130 deg elongation, retrograde reflex dominates (~ +1.5 to +2.5"/hr at 40 AU)
+    r_130 = float(jwst_l2_apparent_rate_arcsec_per_hr(40.0, solar_elongation_deg=130.0))
+    assert 1.2 < r_130 < 2.6
