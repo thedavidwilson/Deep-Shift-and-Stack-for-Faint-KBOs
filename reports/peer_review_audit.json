@@ -35,9 +35,9 @@
       "flagged_words": [],
       "flagged_phrases": [],
       "em_dashes": 4,
-      "sentence_count": 58,
-      "mean_sentence_words": 19.9,
-      "stdev_sentence_words": 5.0,
+      "sentence_count": 61,
+      "mean_sentence_words": 19.3,
+      "stdev_sentence_words": 5.6,
       "duplicate_sentences": [],
       "file_path": "docs\\acronyms.md"
     },
@@ -54,10 +54,10 @@
     {
       "flagged_words": [],
       "flagged_phrases": [],
-      "em_dashes": 39,
-      "sentence_count": 37,
-      "mean_sentence_words": 42.1,
-      "stdev_sentence_words": 37.0,
+      "em_dashes": 42,
+      "sentence_count": 38,
+      "mean_sentence_words": 42.5,
+      "stdev_sentence_words": 36.6,
       "duplicate_sentences": [],
       "file_path": "docs\\results.md"
     },
@@ -75,9 +75,9 @@
       "flagged_words": [],
       "flagged_phrases": [],
       "em_dashes": 3,
-      "sentence_count": 25,
-      "mean_sentence_words": 44.8,
-      "stdev_sentence_words": 59.4,
+      "sentence_count": 27,
+      "mean_sentence_words": 44.4,
+      "stdev_sentence_words": 57.1,
       "duplicate_sentences": [],
       "file_path": "paper\\rnaas_note.tex"
     }

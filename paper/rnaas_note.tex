@@ -35,6 +35,8 @@ Table~\ref{tab:candidates} summarizes all nine detections. \texttt{KBO0001} and 
 
 We measured selection completeness (Gate C) by injecting 1,400 synthetic PSFs directly into the raw unsubtracted \texttt{S29} science frames across seven $VR$ bins ($100$ trials per bin per velocity regime) before bright-star masking ($0.0347\,\text{deg}^2$ effective unmasked area on \texttt{S29}, $0.0348\,\text{deg}^2$ on \texttt{S30}) and split-half subtraction (Figure~\ref{fig:completeness}). Recovery at $VR = 25.8$ is $61\%$ (95\% Wilson CI $51.2\%\text{--}70.0\%$) for slow KBOs ($3''\,\text{hr}^{-1}$) and $63\%$ ($53.2\%\text{--}71.8\%$) for MBAs ($26''\,\text{hr}^{-1}$), falling to $33\%\text{--}35\%$ at $VR = 26.0$. Across 20 rotated null cones at $3.0''\,\text{hr}^{-1}$, one raw survivor appeared ($0.05$ per cone).
 
+We also benchmarked automated multimodal cutout vetting (\texttt{gemini-embedding-2} and \texttt{gemini-decision-1}) across nine labeled real-sky DECam stamps (seven verified moving sources plus the rejected stationary residual \texttt{sci\_0005} and bright-star halo \texttt{null\_0008}). Cosine similarity in \texttt{gemini-embedding-2} against real injected KBO prototypes separated all nine stamps ($100\%$ precision, $100\%$ recall, $F_1 = 1.000$), while \texttt{gemini-decision-1} achieved $100\%$ precision ($0$ false positives) and $71.4\%$ recall ($5/7$, $F_1 = 0.833$), rejecting both artifacts as \texttt{bad\_column\_or\_detector\_artifact} and flagging only two edge-masked 15-frame MBA cutouts.
+
 \begin{deluxetable*}{lcccccccc}
 \tablecaption{DECam DEEP Moving-Object Candidates and Discovery-Disjoint Verification Gates\label{tab:candidates}}
 \tablehead{
