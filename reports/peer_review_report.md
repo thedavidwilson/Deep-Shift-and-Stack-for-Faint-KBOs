@@ -64,3 +64,18 @@
 * **Verified Evidence:** All `8` MPC-submitted objects (`KBO0001`, `KBO0002`, `MBA0001`–`MBA0006`) are measured over a single `2.89 hr` (`2022-05-26/27`) arc; repeat visits on `2022-05-26` (3 dark frames) and `2022-05-27` (4 frames) were too shallow (`~3σ` expected) for independent `>5σ` second-night KBO recovery.
 * **Remediation Steps:** Search deeper archival DEEP (`2021`/`2023`) or future Rubin LSST epochs along the `2.89 hr` sky-plane extrapolation cone to link a second night/opposition and fit a full barycentric orbit.
 * **Verification Check:** Orbit-fit residual `< 0.5''` across multi-night arcs in `find_orb` or MPC `MPChecker`.
+
+---
+
+## 4. Independent Cross-Model Referee Pass (`mumo`)
+
+* **Session:** `52288db0-bb90-4e6b-a23d-95411cc3de80` (Round 1: `a9e26ce5-e30c-45f7-b524-03c3965843e5`)
+* **Panel:** `gpt-6.2-sol` + `claude-sonnet-5-5` (moderated by Gemini 4 Hydrogen)
+* **Web URL:** https://mumo.chat/cm/a9e26ce5-e30c-45f7-b524-03c3965843e5?src=mcp
+* **Panel Consensus & Verified Triage:**
+  1. **Disjoint held-out frame verification (`CORE`):** Reused discovery frames inside the `71`-frame run are not independent; future verification tables must report forced-flux S/N on the **strictly disjoint `51` unseen frames** separately from the combined `71`-frame stack (already seen in `KBO0001`'s `5/7` unseen sub-stacks at `S/N = 3.34–9.01`).
+  2. **Shared-template covariance (`SHIFT`):** For `n = 3` equal-variance Gaussian frames, the marginal median variance factor is `1.449` (vs. asymptotic `1 + pi/6 = 1.524`), and reusing one 3-frame template across all `71` science frames introduces cross-epoch covariance that should be calibrated empirically on rate-matched blank-sky tracks.
+  3. **MPC `valid` vs. designation (`KEEP`):** MPC ADES PSV `status = valid` confirms syntactic/schema ingestion, not provisional designation or orbit confirmation (which requires multi-night linking).
+  4. **Conditional distance/size bounds (`KEEP`):** Quoted distances (`~36–39 AU`, `~48–52 AU`) and MBA diameters (`sub-km`) are conditional on near-circular opposition-like geometry (`29°` past opposition) and assumed albedos; single-night `2.89 hr` arcs leave orbital `(a, e, i)` degenerate.
+  5. **Code/data clarifications verified against repo:** `MBA0001`–`MBA0006` all sit on `HDU 1 / S29` because the MBA velocity cone was only run on `S29` (not `HDU 2–6`); `MBA0006`'s `0.000''` RMS reflects integer-pixel peak quantization (`0` px offset across `5` sub-stacks, floored at `0.20''` in `MBA_S29_W84.psv`) rather than a linear fit; and `2022 EY10` (`62.7''` from `KBO0002`) is a `V = 21.0` MBA rather than a slow KBO.
+  6. **Pre-publication / Pre-JWST Priority:** Run end-to-end synthetic injection-recovery (into raw science + template frames) for completeness vs. rate/magnitude, multi-cone null trials to measure empirical false-alarm rates, and Gaia-star WCS/photometric color-term validation before submitting a manuscript or scaling to JWST NIRCam.
