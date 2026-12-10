@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import textwrap
 from typing import Sequence
 
 from astropy.time import Time
@@ -28,9 +29,9 @@ class AdesObservation:
     rms_mag: float
     band: str = "w"       # MPC ADES wide optical band code (appropriate for DECam VR)
     stn: str = "W84"      # CTIO Blanco 4 m / DECam
-    mode: str = "STK"     # Stacked image (shift-and-stack)
+    mode: str = "CCD"     # CCD imaging (note 'K' indicates stacked shift-and-stack)
     ast_cat: str = "Gaia2"
-    phot_cat: str = "PS1"
+    phot_cat: str = "Gaia2"
     notes: str = "K"      # Stacked / synthetic-tracked shift-and-stack note
 
 
@@ -73,7 +74,8 @@ def build_ades_psv(
     ]
     if comment:
         lines.append("# comment")
-        lines.append(f"! line {comment}")
+        for wrapped in textwrap.wrap(comment, width=90):
+            lines.append(f"! line {wrapped}")
 
     header = (
         "permID |provID |trkSub  |mode|stn|obsTime                |"
@@ -116,9 +118,9 @@ def export_kbo0001_ades(out_path: Path = Path("data/KBO0001_W84.psv")) -> Path:
             rms_mag=0.15,
             band="w",
             stn="W84",
-            mode="STK",
+            mode="CCD",
             ast_cat="Gaia2",
-            phot_cat="PS1",
+            phot_cat="Gaia2",
             notes="K",
         )
         for mjd, ra, dec in epochs

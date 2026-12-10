@@ -23,7 +23,7 @@ def test_build_ades_psv_structure_and_fields() -> None:
     psv = build_ades_psv(obs)
     assert "# version=2022" in psv
     assert "! mpcCode W84" in psv
-    assert "|STK |W84|2022-05-27T01:17:15.96Z|" in psv
+    assert "|CCD |W84|2022-05-27T01:17:15.96Z|" in psv
     assert "| 214.868638| -12.445213|" in psv
     assert "@" not in psv  # no personal contact emails
 
@@ -31,5 +31,8 @@ def test_build_ades_psv_structure_and_fields() -> None:
 def test_export_kbo0001_ades_writes_7_rows(tmp_path: Path) -> None:
     out = export_kbo0001_ades(tmp_path / "KBO0001_W84.psv")
     text = out.read_text(encoding="utf-8")
-    data_rows = [ln for ln in text.splitlines() if ln.strip().startswith("|") or "|STK |" in ln]
+    data_rows = [ln for ln in text.splitlines() if "|CCD |" in ln]
     assert len(data_rows) == 7
+    for ln in text.splitlines():
+        if ln.startswith("! line "):
+            assert len(ln[len("! line ") :]) <= 100
