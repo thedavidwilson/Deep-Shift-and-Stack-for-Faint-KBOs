@@ -8,19 +8,18 @@
 
 ### Run A: 6-CCD Photometric Ecliptic KBO Search (`2022-05-26`, $\beta = +0.61^\circ$, `0.82"–0.91"` FWHM)
 
-Searched **6 DECam CCDs** (`HDU 1–6`: `S29, S30, S31, S25, S26, S27`) of the photometric DEEP `2019A-0337` sequence (`RA = 214.95°`, `Dec = -13.30°`, $\beta = +0.61^\circ$, `MAGZERO = 31.42`, `0` dropped frames). Total unmasked footprint: **$\approx 0.17\,\text{deg}^2$**.
+Searched **6 DECam CCDs** (`HDU 1–6`: `S29, S30, S31, S25, S26, S27`) of the photometric DEEP `2019A-0337` sequence (`RA = 214.95°`, `Dec = -13.30°`, $\beta = +0.61^\circ$, `MAGZERO = 31.42`, `0` dropped frames, ~$0.17\,\text{deg}^2$ unmasked).
 
-| HDU / CCD | Frames | Span (hr) | FWHM (px) | Unmasked | Synthetic KBO Recovery ($VR$, S/N) | Science ($\text{S/N}\ge 7$) | Null-Control |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `HDU 1 / S29` | 25 | 0.99 | 3.40 | 83.5% | `2/4` (`25.74` @ 12.2, `25.54` @ 12.2) | 0 | 0 |
-| `HDU 2 / S30` | 20 | 0.79 | 3.31 | 84.0% | `3/4` (`26.06` @ 7.9, `25.82` @ 9.3, `25.62` @ 13.2) | 0 | 0 |
-| `HDU 3 / S31` | 20 | 0.79 | 3.45 | 81.9% | `3/4` (`26.29` @ 7.7, `25.98` @ 8.3, `25.54` @ 11.4) | 0 | 0 |
-| `HDU 4 / S25` | 20 | 0.79 | 3.24 | 83.2% | `3/4` (`26.09` @ 8.5, `25.85` @ 9.5, `25.65` @ 11.6) | 0 | 0 |
-| `HDU 5 / S26` | 20 | 0.79 | 3.13 | 84.8% | `3/4` (`26.12` @ 7.4, `25.88` @ 10.6, `25.68` @ 12.6) | 0 | 0 |
-| `HDU 6 / S27` | 20 | 0.79 | 3.30 | 82.0% | `3/4` (`26.04` @ 7.5, `25.80` @ 10.3, `25.60` @ 13.4) | 0 | 0 |
-| **Total (6 CCDs)** | — | — | — | **~$0.17\,\text{deg}^2$** | **`17/24` recovered (down to $VR = 26.29$)** | **0** | **0** |
+* **Full-median baseline:** `0` science and `0` null-control detections across all 6 CCDs (`17/24` post-subtraction synthetic KBOs recovered), revealing slow-KBO self-subtraction over `0.79 hr`.
+* **End-cap split-half template subtraction (`template_mode="split_half"`):** Recovered `18/24` synthetic KBOs (including `4/4` on HDU 1 down to $VR = 26.17$ at `S/N = 9.8` and `4/4` on HDU 6 down to $VR = 26.20$ at `S/N = 7.9`), yielding `23` spatially unique science candidates and `16` spatially unique null-control candidates before raw-sky verification (`data/multiccd_kbo_verified.csv`).
+* **Raw unsubtracted first-half vs. second-half motion + visual morphology vetting:** Reduced the 23 science / 16 null-control candidates to **`1` raw-motion science survivor (`HDU 2 / S30 / sci_0000`)** and **`1` raw-motion null-control survivor (`HDU 3 / S31 / null_0008`)**. Visual inspection of the cutouts cleanly separated them:
 
-*Diagnostic note on KBO self-subtraction:* Across $0.17\,\text{deg}^2$ with zero null-control false positives (`0/108` null velocity runs), `0` KBOs is statistically plausible ($\langle N \rangle \approx 0.9\text{–}1.7$ at $VR \lesssim 25.8$), **and** we identified a systematic sensitivity loss for slow KBOs: over a `0.79 hr` span, a $2.0''\,\text{hr}^{-1}$ KBO moves only $6.0\,\text{px}$ ($\approx 1.8\times\text{FWHM}$), so subtracting the full-sequence median template partially self-subtracts real slow KBOs (whereas post-subtraction synthetic injections and fast MBAs moving $\sim 60\,\text{px}$ are unaffected). Upgrading `src/preprocess.py` to **split-half template subtraction** (subtracting the second-half median from first-half frames and vice versa, propagating the $1 + \pi/(2 N_{\text{half}})$ variance factor) eliminates slow-KBO self-subtraction cleanly without extra downloads.
+| Candidate | HDU / CCD | RA (deg) | Dec (deg) | Rate ($''\,\text{hr}^{-1}$) | S/N | $\text{S/N}_{\text{clip}}$ | Pos. Epochs | Est. $VR$ | Raw Motion (`h1→h2 @ pos0` / `pos2`) | Visual & Clearance Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`sci_0000`** | `HDU 2 / S30` | `214.8687` | `-12.4453` | `2.90` | `10.31` | `9.77` | `100%` (20/20) | `25.69` | `+2.19→-2.44` / `+2.09→+4.57` | **High-confidence Classical KBO candidate** (~44 AU rate); clean circular PSF in all stacks; clear of community exclusions |
+| `sci_0003` | `HDU 1 / S29` | `214.6834` | `-12.4585` | `2.20` | `9.23` | `8.71` | `96%` (24/25) | `25.87` | `+4.5→-1.1` / `+2.4→+2.7` | Secondary KBO candidate (clean PSF; weaker `pos2` rise due to PSF overlap) |
+| `sci_0005` | `HDU 1 / S29` | `214.7624` | `-12.4470` | `2.20` | `8.82` | `8.36` | `100%` (25/25) | `25.97` | `+6.0→+1.4` / `+4.4→+7.5` | Secondary KBO candidate (clean PSF; needs multi-night recovery) |
+| `null_0008` *(control)* | `HDU 3 / S31` | `215.4102` | `-12.4244` | `3.60` | `10.40` | `9.00` | `95%` | `25.59` | `+3.63→+2.09` / `+2.11→+5.06` | **Rejected artifact** — extended bright-star halo / masked-edge streak in cutout |
 
 ### Run B: Cloudy-Night Diagnostic Sequence (`2021-05-07`, $\beta = +2.32^\circ$, `1.86"` FWHM)
 
