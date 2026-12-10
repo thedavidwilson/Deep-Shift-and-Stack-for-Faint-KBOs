@@ -50,18 +50,18 @@ To verify that the cleaned static-star mask and epoch-consistency cuts preserve 
 
 ## 3. Real-Sky Moving-Object Detections (MBA Velocity Cone, `2022-05-26`, CCD `S29`)
 
-Searching the first 15 frames (`0.58 hr` span) of the photometric `2022-05-26` `S29` sequence across `84` retrograde Main Belt Asteroid velocities ($24\text{–}46''\,\text{hr}^{-1}$) and `84` $180^\circ$-rotated prograde null-control velocities yielded **30 grid peaks collapsing to `6` unique spatial moving objects in the science cone** vs. **`0` detections in the null-control cone** (`data/mba_unique_candidates.csv`):
+Searching the initial 15 frames (`0.58 hr` span) of the photometric `2022-05-26` `S29` sequence across `84` retrograde Main Belt Asteroid velocities ($24\text{–}46''\,\text{hr}^{-1}$) and `84` $180^\circ$-rotated prograde null-control velocities yielded **30 grid peaks collapsing to `6` unique spatial moving objects in the science cone** vs. **`0` detections in the null-control cone** (`data/mba_unique_candidates.csv`).
 
-| Candidate ID | RA (deg) | Dec (deg) | Rate ($''\,\text{hr}^{-1}$) | S/N | $\text{S/N}_{\text{clip}}$ | Positive Epochs | Est. $VR$ (mag) | Visual Inspection |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `sci_0000` | `214.5762` | `-12.3851` | `26.05` | `11.41` | `10.16` | `93%` | `25.28` | Clean PSF in mean/median/clipped stacks (frames 0–2 near masked edge) |
-| `sci_0003` | `214.6252` | `-12.4458` | `26.03` | `9.19` | `7.70` | `87%` | `25.56` | Partially masked in frames 0–7; requires wider unmasked check |
-| `sci_0008` | `214.6649` | `-12.4243` | `26.05` | `8.31` | `7.14` | `80%` | `25.74` | Clean circular PSF in mean/median/clipped stacks |
-| `sci_0011` | `214.5905` | `-12.3786` | `30.02` | `8.12` | `7.48` | `93%` | `25.92` | Textbook isolated PSF in all stacks; smooth 15-epoch rotational modulation |
-| `sci_0021` | `214.7413` | `-12.3627` | `24.03` | `7.36` | `6.67` | `87%` | `25.95` | Threshold detection (cutout pending) |
-| `sci_0026` | `214.6518` | `-12.3589` | `24.03` | `7.20` | `6.47` | `100%` | `26.00` | Threshold detection (cutout pending) |
+All 6 candidates were subsequently cleared against **JPL `sb_ident.api`** (`W84`, `2022-05-27 01:05:05 UTC`, $\pm 0.2^\circ$ box, `V <= 28`, returning `26` known small bodies; `data/mba_jpl_clearance.json`) and blindly verified across all **71 consecutive 120 s exposures (`2.89 hr`)** using the independent `2022-05-26` external template (`src/clear_package_mbas.py`, `figures/mba_s29_verification.png`). **All 6/6 (`MBA0001`–`MBA0006`) are confirmed uncataloged faint sub-km MBAs** (`S/N = 13.04–22.61`, `87%–97%` positive epochs, 5-epoch ADES PSV packaged in `data/MBA_S29_W84.psv` and `data/mpc_MBA_S29.obs`):
 
-*Note on known-body cross-matching:* Automated IMCCE SkyBoT lookup returned HTTP 403 from this host IP; cross-checking these 6 positions at `MJD = 59726.0452` (`2022-05-27T01:05:05Z`, observatory code `W84`) via MPC MPChecker or JPL Small-Body Identification Tool will confirm whether they are known or uncataloged sub-kilometer MBAs.
+| Designation (`ID`) | RA (deg) | Dec (deg) | Rate ($''\,\text{hr}^{-1}$) | 71f S/N ($\text{S/N}_{\text{clip}}$) | Stationary `(0,0)` S/N | Pos. Epochs | Est. $VR$ (mag) | 5-Epoch RMS | Nearest JPL Object (`W84`, `V<=28`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`MBA0001`** (`sci_0000`) | `214.5762` | `-12.3852` | `27.79` | `22.61` (`22.04`) | `0.00` | `62/71` (`87.3%`) | `25.13` | `0.118''` | `(2016 UF219)` at `212.84''` (`CLEARED`) |
+| **`MBA0002`** (`sci_0003`) | `214.6249` | `-12.4460` | `23.37` | `21.68` (`21.02`) | `0.27` | `66/71` (`93.0%`) | `25.18` | `0.288''` | `(2022 EY10)` at `168.62''` (`CLEARED`) |
+| **`MBA0003`** (`sci_0008`) | `214.6648` | `-12.4243` | `25.25` | `16.25` (`15.72`) | `3.44` | `69/71` (`97.2%`) | `25.64` | `0.204''` | `(2022 EY10)` at `77.76''` (`CLEARED`) |
+| **`MBA0004`** (`sci_0011`) | `214.5905` | `-12.3784` | `30.28` | `13.04` (`12.64`) | `-1.95` | `67/71` (`94.4%`) | `25.96` | `0.166''` | `(2016 UF219)` at `157.20''` (`CLEARED`) |
+| **`MBA0005`** (`sci_0021`) | `214.7413` | `-12.3627` | `24.22` | `13.24` (`12.89`) | `3.18` | `63/71` (`88.7%`) | `25.87` | `0.407''` | `44910 (1999 VX24)` at `278.29''` (`CLEARED`) |
+| **`MBA0006`** (`sci_0026`) | `214.6517` | `-12.3589` | `22.47` | `13.55` (`13.18`) | `2.99` | `68/71` (`95.8%`) | `25.91` | `0.000''` | `(2014 WC171)` at `65.23''` (`CLEARED`) |
 
 ---
 
