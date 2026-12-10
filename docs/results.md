@@ -81,7 +81,17 @@ Implemented in `src/referee_gates.py` (`reports/gate_ab_results.json`, `reports/
 
 ---
 
-## 5. Caveats & Open Follow-Up
+## 5. Archival Linking Search (`2019–2024` DEEP Epochs)
+
+Querying the NOIRLab Astro Data Archive (`src/search_linking_epochs.py`, `2,225` exposures across `87` night/filter groups) and propagating the bound-orbit families of `KBO0001` and `KBO0002` identified **`2021-05-16`** (`2019A-0337`, `94` exposures at `214.136°, -12.092°` + `79` exposures at `215.342°, -13.429°`), **`2021-05-10`** (`102` exposures), and **`2019-04-01/03`** (`111–123` exposures) as overlapping `KBO0001`/`KBO0002` (`data/archival_linking_nights.csv`, `data/archival_linking_candidates.csv`).
+
+* **Pilot search of `2021-05-16` (`HDU 15 / S16`, `40` frames / `1.62 hr`, `FWHM = 4.13 px` / `1.09"`):** Covers `KBO0002`'s near-circular `47–49 AU` 1-year backward prediction (`213.95°–214.19°, -11.69° to -11.77°`). Searching `30` science vs. `30` null velocities yielded `10` science vs. `6` null candidates (`data/linking_20210516_hdu15_candidates.csv`), led by a bright, clean uncataloged KBO-like object **`link21_sci_0000`**:
+  * **`link21_sci_0000` (`2021-05-17 00:00:29 UTC`):** `RA = 214.12023°`, `Dec = -11.71528°`, **`S/N = 14.04`** (`clipped = 13.53`), **`39/40` (`97.5%`) positive epochs**, **`-0.18σ` stationary `(0,0)`**, `VR = 25.27`, rate `2.870''/hr` (`dRA*cosDec = -2.766''/hr, dDec = +0.765''/hr`), and **`0` matches within `326.44''` in JPL `sb_ident.api` (`W84`, `V <= 28`)** ([verification figure](figures/link21_sci0000_verification.png)).
+  * **Linking assessment:** Although `link21_sci_0000` sits within `2'` of `KBO0002`'s circular 2021 position, a 2-epoch Keplerian boundary-value fit between `link21_sci_0000` (`2.870''/hr`, `VR = 25.27`) and `KBO0002` (`2.295''/hr`, `VR = 25.83`) requires a near-parabolic `v / v_circ = 1.32` orbit (`0.334''/hr` rate residual). We therefore treat `link21_sci_0000` as a **distinct uncataloged `~40 AU` KBO-like candidate** (`54` additional `2021-05-16` exposures remain available for Gate A/B disjoint verification), while `KBO0001` and `KBO0002` remain unlinked single-night tracklets.
+
+---
+
+## 6. Caveats & Open Follow-Up
 
 * **Short-arc orbit degeneracy:** A single 2–6 hour sequence constrains the sky-plane angular rate $(\dot{\alpha}\cos\delta, \dot{\delta})$ and gives an approximate heliocentric distance $d$, but cannot uniquely determine orbital eccentricity or inclination without multi-night recovery.
 * **Trailing loss for MBAs:** Fast-moving Main Belt Asteroids ($\sim 25\text{–}40''\,\text{hr}^{-1}$) can trail across multiple pixels within a single 120–300 s exposure, reducing point-source matched-filter efficiency compared with slower KBOs ($1\text{–}5''\,\text{hr}^{-1}$).
