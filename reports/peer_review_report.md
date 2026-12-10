@@ -49,13 +49,8 @@
 * **Remediation Steps:** Add a solar-elongation factor and `@jwst` L2 ephemeris check in `src/shift_stack.py` when executing the JWST phase.
 * **Verification Check:** Cross-check predicted JWST apparent rate of a known KBO against JPL Horizons `@jwst` ephemeris within `0.05'' hr^-1`.
 
-### `MINOR-03` *(Deferred — API Key)*: Live `gemini-embedding-2` + `gemini-decision-1` execution on real-sky cutouts
-* **Severity:** `MINOR`
-* **Category:** `Data Processing & Code`
-* **Affected Files:** `src/model_router.py`, `src/vetting.py`
-* **Verified Evidence:** `GEMINI_API_KEY` is not configured in the local execution environment; `tests/test_vetting.py` validates `vet_candidate` offline with a mocked `ModelRouter`, while real-sky candidates (`KBO0001`, `KBO0002`, `sci_0005`, `null_0008`, `MBA0001`–`MBA0006`) were vetted via independent-template `71`-frame verification, stationary `(0,0)` tests, and direct cutout inspection.
-* **Remediation Steps:** Set `GEMINI_API_KEY` and run `src/pipeline.py --vet` on the real-sky candidate stamps to benchmark live `gemini-embedding-2` + `gemini-decision-1` precision/recall against the manual/statistical labels.
-* **Verification Check:** Confirm live `vet_candidate` scores separate the `8` verified moving objects from `sci_0005` and `null_0008`.
+### `MINOR-03` *(RESOLVED)*: Live `gemini-embedding-2` + `gemini-decision-1` execution on real-sky cutouts
+* **Status:** **RESOLVED** (`src/benchmark_vetting.py`, `reports/vetting_benchmark.csv`, `reports/vetting_benchmark_summary.json`). Fixed the `google.genai._gaos` `decisions` `ImageContent`/`criteria`/`instructions` schema in `src/vetting.py` and executed live across `9` real-sky DECam cutouts: `gemini-embedding-2` achieved `9/9` (`100%` precision, `100%` recall, `F1 = 1.000`), and `gemini-decision-1` achieved `100%` precision (`0` false positives), `71.4%` recall (`5/7`), `F1 = 0.833`.
 
 ### `MINOR-04` *(Open Follow-Up)*: Single-night `2.89 hr` arc orbital degeneracy
 * **Severity:** `MINOR`

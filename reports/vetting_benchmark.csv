@@ -1,0 +1,10 @@
+candidate_id,ground_truth,predicted,embedding_real_sim,embedding_art_sim,noul_real_prob,artifact_class,class_conf,morphology_score
+KBO0001,REAL,REAL,0.782,0.7373,0.7795,real_point_source,0.8596,0.5566
+KBO0002,REAL,REAL,0.8011,0.7653,0.3902,real_point_source,0.457,0.4359
+link21_sci_0000,REAL,REAL,0.8089,0.7669,0.8054,real_point_source,0.9772,0.4916
+MBA0001,REAL,ARTIFACT,0.8036,0.7938,0.0878,satellite_or_meteor_streak,0.3464,0.2737
+MBA0002,REAL,ARTIFACT,0.8049,0.7877,0.0706,cosmic_ray_residual,0.4132,0.2197
+MBA0003,REAL,REAL,0.8093,0.7931,0.5737,real_point_source,0.9225,0.4722
+MBA0004,REAL,REAL,0.8151,0.8004,0.7633,real_point_source,0.9643,0.5369
+sci_0005,ARTIFACT,ARTIFACT,0.7637,0.7764,0.2924,bad_column_or_detector_artifact,0.6553,0.398
+null_0008,ARTIFACT,ARTIFACT,0.8329,0.9454,0.1776,bad_column_or_detector_artifact,0.5507,0.2085

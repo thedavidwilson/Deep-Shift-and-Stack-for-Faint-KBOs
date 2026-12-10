@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from src.model_router import ModelRouter
-from src.vetting import vet_candidate
+from src.vetting import embed_cutout_stamp, vet_candidate
 
 
 @dataclass(frozen=True)
@@ -60,22 +60,48 @@ def run_live_vetting_benchmark(
     real_protos = sorted(Path("figures/kbo_cutouts_hdu2/real_prototypes").glob("*.png"))
     if not real_protos:
         raise FileNotFoundError("Missing real prototype PNGs in figures/kbo_cutouts_hdu2/real_prototypes/")
-    real_proto_bytes = real_protos[0].read_bytes()
-    art_proto_bytes = Path("figures/kbo_cutouts_hdu3/null_0008.png").read_bytes()
 
     router = ModelRouter()
+    real_embs = [
+        embed_cutout_stamp(router, p.read_bytes(), caption="Real moving KBO PSF prototype")
+        for p in real_protos[:3]
+    ]
+    art_embs = [
+        embed_cutout_stamp(
+            router,
+            Path("figures/kbo_cutouts_hdu3/null_0008.png").read_bytes(),
+            caption="Bright-star halo subtraction residual artifact",
+        )
+    ]
+
     rows = []
     for item in BENCHMARK_ITEMS:
         res = vet_candidate(
             router=router,
             candidate_id=item.candidate_id,
-            stamp_png=item.stamp_path.read_bytes(),
-            real_prototype_png=real_proto_bytes,
-            artifact_prototype_png=art_proto_bytes,
+            stamp_png_bytes=item.stamp_path.read_bytes(),
             metadata_summary=item.description,
+            real_prototype_embeddings=real_embs,
+            artifact_prototype_embeddings=art_embs,
         )
         decision = res.decision_raw
-        pred_label = "REAL" if str(decision).strip().upper().startswith("REAL") else "ARTIFACT"
+        answers = getattr(decision, "answers", None)
+        if isinstance(answers, dict):
+            noul_ans = answers.get("is_real_moving_point_source")
+            choice_ans = answers.get("artifact_class")
+            score_ans = answers.get("morphology_quality")
+            is_real_val = round(float(getattr(noul_ans, "noul", float("nan"))), 4) if noul_ans else float("nan")
+            art_cls_val = str(getattr(choice_ans, "choice", "")) if choice_ans else ""
+            art_conf = round(float(getattr(choice_ans, "confidence", float("nan"))), 4) if choice_ans else float("nan")
+            morph_q_val = round(float(getattr(score_ans, "score", float("nan"))), 4) if score_ans else float("nan")
+        else:
+            is_real_val = float("nan")
+            art_cls_val = ""
+            art_conf = float("nan")
+            morph_q_val = float("nan")
+
+        pred_real = art_cls_val.strip().lower() == "real_point_source"
+        pred_label = "REAL" if pred_real else "ARTIFACT"
         rows.append(
             {
                 "candidate_id": item.candidate_id,
@@ -83,7 +109,10 @@ def run_live_vetting_benchmark(
                 "predicted": pred_label,
                 "embedding_real_sim": round(res.embedding_real_similarity, 4),
                 "embedding_art_sim": round(res.embedding_artifact_similarity, 4),
-                "decision_raw": str(decision),
+                "noul_real_prob": is_real_val,
+                "artifact_class": art_cls_val,
+                "class_conf": art_conf,
+                "morphology_score": morph_q_val,
             }
         )
 

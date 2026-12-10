@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
 from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
@@ -110,7 +111,7 @@ def build_kbo_vetting_questions() -> dict[str, dict[str, Any]]:
     return {
         "is_real_moving_point_source": {
             "type": "noul",
-            "question": (
+            "instructions": (
                 "Does the central source in the mean, median, and sigma-clipped "
                 "coadd cutouts appear as a compact, round PSF-like point source "
                 "with consistent positive flux across epochs?"
@@ -118,27 +119,28 @@ def build_kbo_vetting_questions() -> dict[str, dict[str, Any]]:
         },
         "artifact_class": {
             "type": "choice",
-            "question": (
+            "instructions": (
                 "Which morphological class best describes the central feature in "
                 "the stacked cutout?"
             ),
-            "choices": [
-                "real_point_source",
-                "cosmic_ray_residual",
-                "satellite_or_meteor_streak",
-                "bad_column_or_detector_artifact",
-                "background_noise_fluctuation",
-            ],
+            "criteria": {
+                "real_point_source": "Compact circular PSF-like point source centered on the crosshair in mean, median, and clipped stacks.",
+                "cosmic_ray_residual": "Sharp single-frame spike that disappears in median/clipped stacks.",
+                "satellite_or_meteor_streak": "Elongated linear trail or bright streak across the stamp.",
+                "bad_column_or_detector_artifact": "Vertical/horizontal column streak, stationary residual, or bright-star halo.",
+                "background_noise_fluctuation": "Diffuse random noise peak with no consistent point source.",
+            },
         },
         "morphology_quality": {
             "type": "score",
-            "question": (
+            "instructions": (
                 "Rate how cleanly the stacked cutout matches a real moving point "
-                "source (0 = obvious artifact/noise, 10 = textbook isolated PSF "
-                "persisting in both mean and median stacks)."
+                "source (0 = obvious artifact/noise, 10 = textbook isolated PSF)."
             ),
-            "min_score": 0,
-            "max_score": 10,
+            "criteria": [
+                "Compact circular PSF-like core centered on the crosshair in mean, median, and clipped stacks.",
+                "Consistent positive epoch flux without vertical detector streaks or bright-star halo residuals.",
+            ],
         },
     }
 
@@ -168,8 +170,8 @@ def vet_candidate(
     )
 
     shared_input = [
-        metadata_summary,
-        types.Part.from_bytes(data=stamp_png_bytes, mime_type="image/png"),
+        {"type": "text", "text": metadata_summary},
+        {"type": "image", "data": stamp_png_bytes, "mime_type": "image/png"},
     ]
     decision_resp = router.decide(
         shared_input=shared_input,
@@ -182,3 +184,33 @@ def vet_candidate(
         embedding_artifact_similarity=artifact_sim,
         decision_raw=decision_resp,
     )
+
+
+def vet_candidates_concurrent(
+    router: ModelRouter,
+    candidates: Sequence[Mapping[str, Any]],
+    *,
+    real_prototype_embeddings: Sequence[np.ndarray] | None = None,
+    artifact_prototype_embeddings: Sequence[np.ndarray] | None = None,
+    max_concurrency: int = 6,
+) -> list[VettingResult]:
+    """Vet a batch of candidates concurrently with bounded parallelism."""
+
+    async def _run() -> list[VettingResult]:
+        sem = asyncio.Semaphore(max(1, max_concurrency))
+
+        async def _one(item: Mapping[str, Any]) -> VettingResult:
+            async with sem:
+                return await asyncio.to_thread(
+                    vet_candidate,
+                    router,
+                    str(item["candidate_id"]),
+                    item["stamp_png_bytes"],
+                    str(item["metadata_summary"]),
+                    real_prototype_embeddings=real_prototype_embeddings,
+                    artifact_prototype_embeddings=artifact_prototype_embeddings,
+                )
+
+        return list(await asyncio.gather(*(_one(c) for c in candidates)))
+
+    return asyncio.run(_run())

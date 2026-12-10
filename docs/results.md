@@ -92,7 +92,16 @@ Querying the NOIRLab Astro Data Archive (`src/search_linking_epochs.py`, `2,225`
 
 ---
 
-## 6. Caveats & Open Follow-Up
+## 6. Live Multimodal Vetting Benchmark (`gemini-embedding-2` + `gemini-decision-1`)
+
+Evaluated `src/benchmark_vetting.py` (`src/vetting.py` updated to match `google.genai._gaos` `decisions` `ImageContent`/`TextContent`/`criteria` schema) across `9` labeled real-sky DECam cutouts (`7` `REAL`: `KBO0001`, `KBO0002`, `link21_sci_0000`, `MBA0001`–`MBA0004`; `2` `ARTIFACT`: rejected `sci_0005` stationary residual and `null_0008` bright-star halo; `reports/vetting_benchmark.csv`, `reports/vetting_benchmark_summary.json`):
+
+* **`gemini-embedding-2` (`embedding_real_sim > embedding_art_sim`):** **`9/9` (`100%` precision, `100%` recall, `F1 = 1.000`)** — every `REAL` candidate scored higher similarity to real injected KBO prototypes (`0.7820–0.8151`) than to the halo artifact prototype (`0.7373–0.8004`), while both `ARTIFACT`s scored higher similarity to the artifact prototype (`0.7764 > 0.7637` for `sci_0005`; `0.9454 > 0.8329` for `null_0008`).
+* **`gemini-decision-1` (`artifact_class == 'real_point_source'`):** **`100%` precision (`0` false positives), `71.4%` recall (`5/7`), `F1 = 0.833`** — cleanly rejected both `sci_0005` (`bad_column_or_detector_artifact`, `noul_real_prob = 0.292`) and `null_0008` (`bad_column_or_detector_artifact`, `noul_real_prob = 0.178`), while flagging the two edge-masked 15-frame MBA stamps (`MBA0001`, `MBA0002`) as low-confidence streak/cosmic-ray candidates (`class_conf = 0.35–0.41`).
+
+---
+
+## 7. Caveats & Open Follow-Up
 
 * **Short-arc orbit degeneracy:** A single 2–6 hour sequence constrains the sky-plane angular rate $(\dot{\alpha}\cos\delta, \dot{\delta})$ and gives an approximate heliocentric distance $d$, but cannot uniquely determine orbital eccentricity or inclination without multi-night recovery.
 * **Trailing loss for MBAs:** Fast-moving Main Belt Asteroids ($\sim 25\text{–}40''\,\text{hr}^{-1}$) can trail across multiple pixels within a single 120–300 s exposure, reducing point-source matched-filter efficiency compared with slower KBOs ($1\text{–}5''\,\text{hr}^{-1}$).
