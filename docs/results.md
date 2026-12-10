@@ -8,7 +8,7 @@
 
 ### Run A: 6-CCD Photometric Ecliptic KBO Search (`2022-05-26`, $\beta = +0.61^\circ$, `0.82"–0.91"` FWHM)
 
-Searched **6 DECam CCDs** (`HDU 1–6`: `S29, S30, S31, S25, S26, S27`) of the photometric DEEP `2019A-0337` sequence (`RA = 214.95°`, `Dec = -13.30°`, $\beta = +0.61^\circ$, `MAGZERO = 31.42`, `0` dropped frames, ~$0.17\,\text{deg}^2$ unmasked).
+Searched **6 DECam CCDs** (`HDU 1–6`: `S29, S30, S31, S25, S26, S27`) of the photometric DEEP `2019A-0337` sequence (`RA = 214.95°`, `Dec = -13.30°`, $\beta = +0.61^\circ$, `MAGZERO = 31.42`, `0` dropped frames, ~0.17 deg² unmasked).
 
 * **Full-median baseline:** `0` science and `0` null-control detections across all 6 CCDs (`17/24` post-subtraction synthetic KBOs recovered), revealing slow-KBO self-subtraction over `0.79 hr`.
 * **End-cap split-half template subtraction (`template_mode="split_half"`):** Recovered `18/24` synthetic KBOs (including `4/4` on HDU 1 down to $VR = 26.17$ at `S/N = 9.8` and `4/4` on HDU 6 down to $VR = 26.20$ at `S/N = 7.9`), yielding `23` spatially unique science candidates and `16` spatially unique null-control candidates before raw-sky verification (`data/multiccd_kbo_verified.csv`).
