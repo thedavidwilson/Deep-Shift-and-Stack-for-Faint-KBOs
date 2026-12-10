@@ -1,0 +1,70 @@
+\documentclass[modern]{aastex631}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+
+\shorttitle{Shift-and-Stack Moving Objects in DECam DEEP}
+\shortauthors{Wilson}
+
+\begin{document}
+
+\title{Discovery-Disjoint Shift-and-Stack Detections of Faint Moving Objects in Archival DECam DEEP Exposures}
+
+\author[0009-0000-0000-0000]{David Wilson}
+\affiliation{Independent Researcher}
+
+\begin{abstract}
+We report nine faint ($VR = 25.13\text{--}25.96$) moving-object candidates recovered via matched-filter shift-and-stack in public Dark Energy Camera (DECam) $VR$-band exposures from the DECam Ecliptic Exploration Project (DEEP; NOIRLab Proposal 2019A-0337, CTIO Blanco 4\,m, observatory code W84). To separate genuine moving sources from static-template residuals and shared-template noise, we enforce a strictly discovery-disjoint held-out recovery test calibrated against 260 rate-matched blank tracks per search stratum. Across 51 held-out exposures on 2022 May 26/27 ($\beta = +0.61^\circ$, solar elongation $151^\circ$), one Kuiper Belt Object (KBO)-like candidate (\texttt{KBO0001}; $VR = 25.92$, $3.213''\,\text{hr}^{-1}$) and six sub-kilometer Main Belt Asteroid (MBA)-like candidates (\texttt{MBA0001}--\texttt{MBA0006}; $VR = 25.13\text{--}25.96$, $22.47\text{--}30.28''\,\text{hr}^{-1}$) pass the calibrated $Z_{\text{cal}} \ge 5.0$ and leave-one-block-out $\min(Z_{\text{LOBO}}) \ge 3.0$ gates. Two additional KBO-like candidates, \texttt{KBO0002} ($Z_{\text{cal}} = 4.09$) and \texttt{link21\_sci\_0000} ($Z_{\text{cal}} = 3.58$ on 2021 May 16/17), fall below the $5\sigma$ calibrated gate and remain unconfirmed. All eight 2022 May 26/27 candidates have zero matches in JPL \texttt{sb\_ident.api} ($V \le 28$) and valid Minor Planet Center (MPC) Astrometry Data Exchange Standard (ADES) Pipe-Separated Values (PSV) ingestions, while raw-frame injection trials ($1,400$ trajectories) establish $61\%$--$63\%$ completeness at $VR = 25.8$.
+\end{abstract}
+
+\keywords{Kuiper belt: general --- minor planets, asteroids: general --- surveys --- techniques: image processing}
+
+\section{Observations and Discovery-Disjoint Verification}
+
+Single 120\,s DECam $VR$ exposures reach $VR \sim 24.5$, leaving $30\text{--}100\,\text{km}$ KBOs and sub-kilometer MBAs near $\text{S/N} \sim 1.5\text{--}2.0$. We processed consecutive 120\,s DECam \texttt{instcal} exposures from DEEP (2019A-0337) in the ecliptic plane ($\beta = +0.61^\circ$, median seeing $\text{FWHM} = 0.87''\text{--}0.89''$, Community Pipeline $\text{MAGZERO} = 31.42$ on 2022 May 26/27; $\text{FWHM} = 1.09''$, $\text{MAGZERO} = 31.22$ on 2021 May 16/17).
+
+Initial searches over 20 frames ($0.79\,\text{hr}$) across six CCDs (\texttt{HDU 1--6}, $\sim 0.17\,\text{deg}^2$ nominal) for slow KBO rates and 15 frames ($0.58\,\text{hr}$) on CCD \texttt{S29} (\texttt{HDU 1}) for MBA rates ($24\text{--}46''\,\text{hr}^{-1}$) used end-cap split-half template subtraction ($k_{\text{end}} = 5$ frames) to prevent slow-KBO self-subtraction. Matched-filter maps $\Psi_i = (I_i W_i) \star P_i$ and $\Phi_i = W_i \star P_i^2$ were shifted along WCS-projected ecliptic velocity grids alongside $180^\circ$-rotated prograde null-control cones.
+
+To evaluate candidates without discovery-frame selection bias, we froze each discovery-only track and extracted forced matched-filter fluxes across strictly disjoint held-out exposures from the same night (51 unseen frames for KBOs, 46--56 for MBAs on 2022 May 26/27; 37 unseen frames for \texttt{link21\_sci\_0000} on 2021 May 16/17), using an independent 3-frame sky template ($2022\text{ May }26$ $04:33\text{--}04:38\,\text{UTC}$ for the 2022 run; $2021\text{ May }16$ $23:18\text{--}23:23\,\text{UTC}$ for the 2021 run).
+
+\section{Shared-Template Covariance, Completeness, and Results}
+
+Reusing a 3-frame sky template across a sequence introduces spatial covariance along slow-moving tracks. Using 260 rate-, CCD-, and background-matched blank tracks per stratum (Gate B), fast MBA tracks ($\sim 25''\,\text{hr}^{-1}$) cross uncorrelated template pixels and yield near-unit empirical scatter ($\sigma_{\text{emp}} = 1.093$, median lag-1 flux autocorrelation $\rho_1 = 0.012$). In contrast, slow KBO tracks exhibit $2.0\text{--}2.6\times$ variance inflation: $\sigma_{\text{emp}} = 2.310$ ($\rho_1 = 0.204$) on \texttt{S30}, $\sigma_{\text{emp}} = 2.035$ ($\rho_1 = 0.176$) on \texttt{S29}, and $\sigma_{\text{emp}} = 2.624$ ($\rho_1 = 0.244$) on \texttt{S16}. We rescale every held-out forced-flux score by $Z_{\text{cal}} = Z_{\text{raw}} / \sigma_{\text{emp}}$ and require $Z_{\text{cal}} \ge 5.0$ and $\min(Z_{\text{LOBO}}) \ge 3.0$ across five contiguous leave-one-block-out segments (Gate A).
+
+Table~\ref{tab:candidates} summarizes all nine detections. \texttt{KBO0001} and \texttt{MBA0001}--\texttt{MBA0006} pass Gate A/B after covariance rescaling. \texttt{KBO0002} ($Z_{\text{cal}} = 4.09$ in 37 valid unseen frames) and \texttt{link21\_sci\_0000} ($Z_{\text{cal}} = 3.58$ in 34 valid unseen frames) fall below the $5\sigma$ Gate A threshold and are reported as unconfirmed candidates. A sibling \texttt{S29} candidate (\texttt{sci\_0005}) was rejected after peaking stronger at zero velocity ($11.69\sigma$ stationary vs.\ $9.75\sigma$ moving). Bound-orbit distance ranges in Table~\ref{tab:candidates} reflect the measured topocentric rate and solar elongation ($151.1^\circ\text{--}159.7^\circ$) rather than direct range measurements, as single-night arcs leave $(a, e, i)$ degenerate.
+
+We measured selection completeness (Gate C) by injecting 1,400 synthetic PSFs directly into the raw unsubtracted \texttt{S29} science frames across seven $VR$ bins ($100$ trials per bin per velocity regime) before bright-star masking ($0.0347\,\text{deg}^2$ effective unmasked area on \texttt{S29}, $0.0348\,\text{deg}^2$ on \texttt{S30}) and split-half subtraction (Figure~\ref{fig:completeness}). Recovery at $VR = 25.8$ is $61\%$ (95\% Wilson CI $51.2\%\text{--}70.0\%$) for slow KBOs ($3''\,\text{hr}^{-1}$) and $63\%$ ($53.2\%\text{--}71.8\%$) for MBAs ($26''\,\text{hr}^{-1}$), falling to $33\%\text{--}35\%$ at $VR = 26.0$. Across 20 rotated null cones at $3.0''\,\text{hr}^{-1}$, one raw survivor appeared ($0.05$ per cone).
+
+\begin{deluxetable*}{lcccccccc}
+\tablecaption{DECam DEEP Moving-Object Candidates and Discovery-Disjoint Verification Gates\label{tab:candidates}}
+\tablehead{
+\colhead{ID (CCD)} & \colhead{R.A.} & \colhead{Decl.} & \colhead{Rate} & \colhead{$VR$} & \colhead{$Z_{\text{raw}}$ / $Z_{\text{cal}}$} & \colhead{$\min Z_{\text{LOBO}}$} & \colhead{Gate A} & \colhead{JPL / MPC Status} \\
+\colhead{} & \colhead{(deg)} & \colhead{(deg)} & \colhead{($''\,\text{hr}^{-1}$)} & \colhead{(mag)} & \colhead{(disjoint)} & \colhead{(cal.)} & \colhead{} & \colhead{}
+}
+\startdata
+\texttt{KBO0001} (\texttt{S30}) & 214.8686 & $-12.4452$ & 3.213 & 25.92 & 12.81 / 5.54 & 3.91 & PASS & Clear ($>80''$); MPC valid\tablenotemark{a} \\
+\texttt{KBO0002} (\texttt{S29}) & 214.6832 & $-12.4585$ & 2.295 & 25.83 & 8.31 / 4.09 & 3.04 & FAIL & Clear ($>62''$); MPC valid\tablenotemark{b} \\
+\texttt{link21\_sci\_0000} (\texttt{S16}) & 214.1202 & $-11.7153$ & 2.870 & 25.27 & 9.39 / 3.58 & 2.65 & FAIL & Clear ($>326''$); unsubmitted \\
+\texttt{MBA0001} (\texttt{S29}) & 214.5762 & $-12.3852$ & 27.79 & 25.13 & 17.27 / 15.80 & 13.77 & PASS & Clear ($>212''$); MPC valid\tablenotemark{c} \\
+\texttt{MBA0002} (\texttt{S29}) & 214.6249 & $-12.4460$ & 23.37 & 25.18 & 17.32 / 15.84 & 13.30 & PASS & Clear ($>168''$); MPC valid\tablenotemark{c} \\
+\texttt{MBA0003} (\texttt{S29}) & 214.6648 & $-12.4243$ & 25.25 & 25.64 & 12.45 / 11.38 & 9.45 & PASS & Clear ($>77''$); MPC valid\tablenotemark{c} \\
+\texttt{MBA0004} (\texttt{S29}) & 214.5905 & $-12.3784$ & 30.28 & 25.96 & 9.98 / 9.12 & 7.26 & PASS & Clear ($>157''$); MPC valid\tablenotemark{c} \\
+\texttt{MBA0005} (\texttt{S29}) & 214.7413 & $-12.3627$ & 24.22 & 25.87 & 9.73 / 8.90 & 6.73 & PASS & Clear ($>278''$); MPC valid\tablenotemark{c} \\
+\texttt{MBA0006} (\texttt{S29}) & 214.6517 & $-12.3589$ & 22.47 & 25.91 & 11.12 / 10.17 & 7.99 & PASS & Clear ($>65''$); MPC valid\tablenotemark{c} \\
+\enddata
+\tablecomments{MPC ADES PSV status \texttt{valid} confirms syntactic ingestion of single-night tracklets (\texttt{mode=CCD}, \texttt{photCat=Gaia2}, \texttt{notes=K}), not provisional designation. Circular-orbit / bound-orbit distances are $32.3$ ($26.5\text{--}39.4$)\,AU for \texttt{KBO0001}, $47.1$ ($38.6\text{--}57.4$)\,AU for \texttt{KBO0002}, and $40.2$ ($33.0\text{--}49.1$)\,AU for \texttt{link21\_sci\_0000}.}
+\tablenotetext{a}{MPC Submission ID \texttt{2026-12-10T03:55:07.779\_0000COSp}; Skydex \texttt{decam-deep-kbo0001}.}
+\tablenotetext{b}{MPC Submission ID \texttt{2026-12-10T13:44:05.749\_0000COX9}; Skydex PR \#110.}
+\tablenotetext{c}{MPC Submission ID \texttt{2026-12-10T14:38:01.663\_0000COXM}.}
+\end{deluxetable*}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.78\textwidth]{../figures/referee_gates_completeness.png}
+\caption{Raw-frame synthetic injection-recovery completeness on DECam \texttt{S29} across 1,400 trajectories ($100$ trials per magnitude bin) injected prior to bright-star masking and split-half template subtraction, with 95\% Wilson binomial confidence intervals.\label{fig:completeness}}
+\end{figure}
+
+\acknowledgments
+Based on public archival observations at Cerro Tololo Inter-American Observatory, NSF NOIRLab (Prop.\ ID 2019A-0337). Code, manifests, and ADES PSV files are archived at \url{https://github.com/thedavidwilson/Deep-Shift-and-Stack-for-Faint-KBOs}.
+
+\end{document}
