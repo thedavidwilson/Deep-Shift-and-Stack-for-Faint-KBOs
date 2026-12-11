@@ -38,6 +38,7 @@ This page lists the astronomy, survey, instrumentation, and software acronyms us
 | **JWST** | James Webb Space Telescope | 6.5 m space-based infrared observatory orbiting the Sun–Earth L2 point. |
 | **KBMOD** | Kernel-Based Moving Object Detection | GPU-accelerated matched-filter shift-and-stack software package for discovering faint moving Solar System objects. |
 | **KBO** | Kuiper Belt Object | Icy minor body orbiting the Sun beyond Neptune ($d \gtrsim 30\,\text{AU}$). |
+| **KBO0003** | Kuiper Belt Object Candidate 0003 | Internal tracklet identifier for our verified DECam `HDU 7 / S28` KBO candidate (`VR = 25.86`, Gate A `PASS`). |
 | **L2** | Second Sun–Earth Lagrange Point | Gravitational equilibrium point $\sim 1.5\times 10^6\,\text{km}$ beyond Earth from the Sun, where JWST orbits. |
 | **MAST** | Mikulski Archive for Space Telescopes | NASA astronomical data archive hosting public JWST, Hubble, and TESS observations. |
 | **MBA** | Main Belt Asteroid | Minor planet orbiting between Mars and Jupiter ($d \approx 2.0\text{–}3.5\,\text{AU}$). |
@@ -57,6 +58,7 @@ This page lists the astronomy, survey, instrumentation, and software acronyms us
 | **RA** | Right Ascension | Celestial longitude coordinate in the equatorial (ICRS) system. |
 | **RMS** | Root Mean Square | Quadratic mean dispersion metric used to quantify sky-background noise and astrometric residuals. |
 | **S/N** | Signal-to-Noise Ratio | Ratio of a source's measured signal to its background/photometric uncertainty (denoted $\nu$ in matched-filter form). |
+| **SARC** | Singletons and Archival Observations Committee | MPC committee overseeing review and approval of archival observatory submissions (including DECam `W84`). |
 | **SBDB** | Small-Body Database | JPL Solar System database and `sb_ident` API used to clear candidates against known asteroids and KBOs. |
 | **SkyBoT** | Sky Body Tracker | IMCCE Virtual Observatory service for identifying known Solar System objects in a field of view at a given epoch. |
 | **TAP** | Table Access Protocol | Virtual Observatory web protocol for executing ADQL queries against astronomical catalogs. |

@@ -26,8 +26,8 @@
       "flagged_phrases": [],
       "em_dashes": 3,
       "sentence_count": 28,
-      "mean_sentence_words": 33.0,
-      "stdev_sentence_words": 22.6,
+      "mean_sentence_words": 33.9,
+      "stdev_sentence_words": 24.3,
       "duplicate_sentences": [],
       "file_path": "README.md"
     },
@@ -35,8 +35,8 @@
       "flagged_words": [],
       "flagged_phrases": [],
       "em_dashes": 4,
-      "sentence_count": 62,
-      "mean_sentence_words": 19.3,
+      "sentence_count": 64,
+      "mean_sentence_words": 19.5,
       "stdev_sentence_words": 5.6,
       "duplicate_sentences": [],
       "file_path": "docs\\acronyms.md"
@@ -54,10 +54,10 @@
     {
       "flagged_words": [],
       "flagged_phrases": [],
-      "em_dashes": 44,
-      "sentence_count": 50,
-      "mean_sentence_words": 42.3,
-      "stdev_sentence_words": 41.3,
+      "em_dashes": 46,
+      "sentence_count": 51,
+      "mean_sentence_words": 42.4,
+      "stdev_sentence_words": 41.9,
       "duplicate_sentences": [],
       "file_path": "docs\\results.md"
     },
@@ -76,8 +76,8 @@
       "flagged_phrases": [],
       "em_dashes": 3,
       "sentence_count": 27,
-      "mean_sentence_words": 44.4,
-      "stdev_sentence_words": 57.1,
+      "mean_sentence_words": 48.1,
+      "stdev_sentence_words": 64.3,
       "duplicate_sentences": [],
       "file_path": "paper\\rnaas_note.tex"
     }

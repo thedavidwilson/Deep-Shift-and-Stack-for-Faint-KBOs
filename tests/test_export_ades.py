@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.export_ades import AdesObservation, build_ades_psv, export_kbo0001_ades, export_kbo0002_ades
+from src.export_ades import AdesObservation, build_ades_psv, export_kbo0001_ades, export_kbo0002_ades, export_kbo0003_ades
 
 
 def test_build_ades_psv_structure_and_fields() -> None:
@@ -38,10 +38,30 @@ def test_export_kbo0001_ades_writes_7_rows(tmp_path: Path) -> None:
             assert len(ln[len("! line ") :]) <= 100
 
 
+def test_export_kbo0003_ades_writes_7_rows(tmp_path: Path) -> None:
+    out = export_kbo0003_ades(tmp_path / "KBO0003_W84.psv")
+    text = out.read_text(encoding="utf-8")
+    data_rows = [ln for ln in text.splitlines() if "|CCD |" in ln and "|KBO0003 " in ln]
+    assert len(data_rows) == 7
+    for ln in text.splitlines():
+        if ln.startswith("! line "):
+            assert len(ln[len("! line ") :]) <= 100
+
+
 def test_export_kbo0002_ades_writes_7_rows(tmp_path: Path) -> None:
     out = export_kbo0002_ades(tmp_path / "KBO0002_W84.psv")
     text = out.read_text(encoding="utf-8")
     data_rows = [ln for ln in text.splitlines() if "|CCD |" in ln and "|KBO0002 " in ln]
+    assert len(data_rows) == 7
+    for ln in text.splitlines():
+        if ln.startswith("! line "):
+            assert len(ln[len("! line ") :]) <= 100
+
+
+def test_export_kbo0003_ades_writes_7_rows(tmp_path: Path) -> None:
+    out = export_kbo0003_ades(tmp_path / "KBO0003_W84.psv")
+    text = out.read_text(encoding="utf-8")
+    data_rows = [ln for ln in text.splitlines() if "|CCD |" in ln and "|KBO0003 " in ln]
     assert len(data_rows) == 7
     for ln in text.splitlines():
         if ln.startswith("! line "):

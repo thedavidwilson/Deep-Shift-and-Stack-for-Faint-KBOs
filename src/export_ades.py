@@ -179,7 +179,50 @@ def export_kbo0002_ades(out_path: Path = Path("data/KBO0002_W84.psv")) -> Path:
     return out_path
 
 
+def export_kbo0003_ades(out_path: Path = Path("data/KBO0003_W84.psv")) -> Path:
+    """Export the 7-epoch 71-frame verified KBO0003 measurements to MPC ADES PSV."""
+    epochs = [
+        (59725.984222, 215.543833, -12.578304),
+        (59726.001366, 215.543592, -12.578272),
+        (59726.018565, 215.543064, -12.578432),
+        (59726.035757, 215.543002, -12.578013),
+        (59726.052962, 215.542727, -12.577934),
+        (59726.070174, 215.542434, -12.577806),
+        (59726.088214, 215.542127, -12.577748),
+    ]
+    obs_list = [
+        AdesObservation(
+            trk_sub="KBO0003",
+            obs_time_mjd_mid=mjd,
+            ra_deg=ra,
+            dec_deg=dec,
+            rms_ra_arcsec=0.27,
+            rms_dec_arcsec=0.38,
+            mag=25.86,
+            rms_mag=0.15,
+            band="w",
+            stn="W84",
+            mode="CCD",
+            ast_cat="Gaia2",
+            phot_cat="Gaia2",
+            notes="K",
+        )
+        for mjd, ra, dec in epochs
+    ]
+    psv = build_ades_psv(
+        obs_list,
+        comment=(
+            "7-epoch 10-frame sub-stacks from 71 consecutive 120s DECam VR exposures "
+            "(NOIRLab 2019A-0337, HDU 7 / S28, 2.89 hr arc, S/N=15.52, independent 2022-05-25 template)."
+        ),
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(psv, encoding="utf-8")
+    return out_path
+
+
 if __name__ == "__main__":
     p1 = export_kbo0001_ades()
     p2 = export_kbo0002_ades()
-    print(f"Wrote MPC ADES PSV files to {p1} and {p2}")
+    p3 = export_kbo0003_ades()
+    print(f"Wrote MPC ADES PSV files to {p1}, {p2}, and {p3}")
