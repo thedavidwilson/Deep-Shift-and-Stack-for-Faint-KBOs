@@ -17,16 +17,25 @@
     },
     "unpinned_declared_astro_libraries": [],
     "missing_from_pyproject_imports": [],
-    "reinvented_wheel_flags": []
+    "reinvented_wheel_flags": [
+      {
+        "rule": "hand_rolled_spherical_sep",
+        "file": "scripts\\check_prior_discovery.py",
+        "line": 48,
+        "snippet": "def angular_sep_arcsec(",
+        "recommended_library": "astropy.coordinates.SkyCoord.separation",
+        "description": "Custom flat-sky angular separation helper detected; prefer `astropy.coordinates.SkyCoord.separation` / `spherical_offsets_to`."
+      }
+    ]
   },
   "static_code_flags": [],
   "prose_results": [
     {
       "flagged_words": [],
       "flagged_phrases": [],
-      "em_dashes": 3,
-      "sentence_count": 31,
-      "mean_sentence_words": 35.3,
+      "em_dashes": 6,
+      "sentence_count": 36,
+      "mean_sentence_words": 34.9,
       "stdev_sentence_words": 22.8,
       "duplicate_sentences": [],
       "file_path": "README.md"
@@ -55,9 +64,9 @@
       "flagged_words": [],
       "flagged_phrases": [],
       "em_dashes": 46,
-      "sentence_count": 60,
-      "mean_sentence_words": 44.4,
-      "stdev_sentence_words": 40.9,
+      "sentence_count": 70,
+      "mean_sentence_words": 43.6,
+      "stdev_sentence_words": 38.1,
       "duplicate_sentences": [],
       "file_path": "docs\\results.md"
     },
