@@ -84,9 +84,9 @@
       "flagged_words": [],
       "flagged_phrases": [],
       "em_dashes": 3,
-      "sentence_count": 27,
-      "mean_sentence_words": 63.6,
-      "stdev_sentence_words": 135.3,
+      "sentence_count": 33,
+      "mean_sentence_words": 62.9,
+      "stdev_sentence_words": 127.6,
       "duplicate_sentences": [],
       "file_path": "paper\\rnaas_note.tex"
     }
