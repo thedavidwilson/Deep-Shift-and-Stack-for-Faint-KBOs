@@ -63,10 +63,10 @@
     {
       "flagged_words": [],
       "flagged_phrases": [],
-      "em_dashes": 46,
-      "sentence_count": 83,
-      "mean_sentence_words": 42.4,
-      "stdev_sentence_words": 36.6,
+      "em_dashes": 47,
+      "sentence_count": 86,
+      "mean_sentence_words": 42.0,
+      "stdev_sentence_words": 36.1,
       "duplicate_sentences": [],
       "file_path": "docs\\results.md"
     },
