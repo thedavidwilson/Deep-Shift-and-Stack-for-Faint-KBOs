@@ -1,0 +1,29 @@
+# version=2022
+# observatory
+! mpcCode W84
+# submitter
+! name D. Wilson
+# observers
+! name D. Wilson
+# measurers
+! name D. Wilson
+# telescope
+! design Reflector
+! aperture 4.0
+! detector CCD
+# software
+! astrometry deep-kbo-shift-stack 0.1.0
+# comment
+! line 2-night linked KBO (NOIRLab 2019A-0337: 2022-05-25 N24 + 2022-05-26 S25, 26.93 hr arc, 71f
+! line S/N=18.67).
+permID |provID |trkSub  |mode|stn|obsTime                |ra         |dec        |rmsRA|rmsDec|astCat|mag  |rmsMag|band|photCat|notes
+       |       |KBO0004 |CCD |W84|2022-05-25T23:12:21.91Z| 214.456646| -12.588575| 0.20|  0.20|Gaia2 |25.54|  0.15|w   |Gaia2  |K
+       |       |KBO0004 |CCD |W84|2022-05-25T23:29:39.27Z| 214.456387| -12.588349| 0.20|  0.20|Gaia2 |25.54|  0.15|w   |Gaia2  |K
+       |       |KBO0004 |CCD |W84|2022-05-25T23:45:47.37Z| 214.456194| -12.588287| 0.20|  0.20|Gaia2 |25.54|  0.15|w   |Gaia2  |K
+       |       |KBO0004 |CCD |W84|2022-05-26T23:38:30.80Z| 214.439260| -12.579770| 0.20|  0.20|Gaia2 |25.54|  0.15|w   |Gaia2  |K
+       |       |KBO0004 |CCD |W84|2022-05-27T00:04:26.36Z| 214.438933| -12.579614| 0.20|  0.20|Gaia2 |25.54|  0.15|w   |Gaia2  |K
+       |       |KBO0004 |CCD |W84|2022-05-27T00:29:12.69Z| 214.438603| -12.579452| 0.20|  0.20|Gaia2 |25.54|  0.15|w   |Gaia2  |K
+       |       |KBO0004 |CCD |W84|2022-05-27T00:53:57.87Z| 214.438332| -12.579330| 0.20|  0.20|Gaia2 |25.54|  0.15|w   |Gaia2  |K
+       |       |KBO0004 |CCD |W84|2022-05-27T01:18:44.85Z| 214.438194| -12.579179| 0.20|  0.20|Gaia2 |25.54|  0.15|w   |Gaia2  |K
+       |       |KBO0004 |CCD |W84|2022-05-27T01:43:31.47Z| 214.437821| -12.578959| 0.20|  0.20|Gaia2 |25.54|  0.15|w   |Gaia2  |K
+       |       |KBO0004 |CCD |W84|2022-05-27T02:08:15.90Z| 214.438344| -12.579107| 0.20|  0.20|Gaia2 |25.54|  0.15|w   |Gaia2  |K
