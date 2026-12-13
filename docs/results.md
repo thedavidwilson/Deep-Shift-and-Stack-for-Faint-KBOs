@@ -66,6 +66,16 @@ Scaled the `15`-frame (`0.58 hr`, `24–46'' hr⁻¹`) MBA shift-and-stack searc
   * **`MBA0016` (`S27 → N29`):** Nominal track `z_raw = 9.98`, **`z_cal = 10.62`** (`N = 472` blank tracks, `sigma_emp = 0.940`); peak within **`0.52''`** at `z_raw = 10.90`, **`z_cal = 11.60`**, `min_z_lobo_cal = 7.97` (**Gate A `PASS`**). `10`-epoch (`4.71 hr` midpoint span) `N29` sub-stack S/Ns `[2.3, 5.2, 2.5, 7.6, 8.9]`, linear RMS `(0.152'', 0.078'')`, quadratic RMS `(0.131'', 0.065'')`, acceleration `(-0.0764, +0.0437)''/hr²`.
   * **`10`-Epoch ADES PSV Export:** Packaged as `20` rows (`2` objects × `10` epochs) in [`data/MBA0015_MBA0016_5hr_W84.psv`](../data/MBA0015_MBA0016_5hr_W84.psv) and dry-run validated on MPC `/submit_psv_test` (`2026-12-13T02:20:11.680_000012td`, `Final Status: valid`, zero warnings/errors; live `/submit_psv` held pending SARC `W84` guidance).
 
+### Run A4: 14-CCD Focal-Plane Scaling (`HDU 11–14`: `S23, S24, S14, S15`)
+
+Expanded the `20`-frame KBO (`1.5–4.5'' hr⁻¹`) and `15`-frame MBA (`24–46'' hr⁻¹`) searches across `4` additional DECam CCDs (`HDU 11–14`: `S23, S24, S14, S15`, bringing the `2022-05-26` searched footprint to `14` CCDs / `~0.39 deg²`):
+
+* **KBO search (`HDU 11–14`):** Recovered `3/4` injected synthetic KBOs per CCD (`VR = 25.93–26.24`), yielding `0` science peaks on `S23` and `S24` (vs. `2` null each), `2` on `S14` (`data/kbo_candidates_hdu13.csv`), and `1` on `S15` (`data/kbo_candidates_hdu14.csv`, `data/multiccd_kbo_hdu13_14_candidates.csv`). On `51` unseen held-out frames, both `S14 / sci_0000` (`z_cal = 0.55`) and `S15 / sci_0000` (`z_cal = 0.02`) failed Gate A (`data/hdu13_gate_ab.csv`, `data/hdu14_gate_ab.csv`).
+* **MBA search (`HDU 11–14`) & `71`-frame Gate A/B (`HDU 13–14`):** Yielded **`20` unique spatial MBA candidates vs. `0` null-control peaks** (`11` on `HDU 11–12` in `data/multiccd_mba_hdu11_12_candidates.csv`; `9` on `HDU 13–14` in `data/multiccd_mba_hdu13_14_candidates.csv`). Full `71`-frame Gate A/B verification on `HDU 13–14` (`sigma_emp = 0.964–1.077`) confirmed **`3` new Gate A `PASS`, JPL-cleared (`V <= 28`) sub-km MBAs** (bringing the verified MBA tally across `11` clean CCDs to `24`):
+  * **`HDU 13 / S14 / sci_0000`:** `RA = 214.2018°`, `Dec = -12.9071°`, `15f S/N = 10.06`; `26` valid unseen frames, **`z_cal = 9.13`**, `min_z_lobo_cal = 6.88` (**Gate A `PASS`**, nearest JPL `149.4''`).
+  * **`HDU 13 / S14 / sci_0013`:** `RA = 214.1092°`, `Dec = -12.8819°`, `15f S/N = 7.31`; `32` valid unseen frames, **`z_cal = 6.96`**, `min_z_lobo_cal = 5.41` (**Gate A `PASS`**, nearest JPL `174.8''`).
+  * **`HDU 14 / S15 / sci_0000`:** `RA = 214.5045°`, `Dec = -12.9061°`, `15f S/N = 9.46`; `22` valid unseen frames, **`z_cal = 8.18`**, `min_z_lobo_cal = 5.05` (**Gate A `PASS`**, nearest JPL `65.29''`).
+
 ### Run B: Cloudy-Night Diagnostic Sequence (`2021-05-07`, $\beta = +2.32^\circ$, `1.86"` FWHM)
 
 First end-to-end pilot on 20 downloaded 120 s DECam `VR`-band exposures (`RA = 218.95°`, `Dec = -12.81°`, $\beta = +2.32^\circ$, `191 MB` total for `ooi`/`oow`/`ood` HDU 1). One exposure (`c4d_210507_005229`) was dropped automatically for a 1465 px pointing jump, leaving `19` aligned frames (`3000 × 1500` px central crop, `0.79 hr` baseline, median `FWHM = 7.11 px`). Mid-sequence clouds dropped `MAGZERO` from `28.8` to `25.2` and `NaN` in frames 11–19.
