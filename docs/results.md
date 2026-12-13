@@ -53,6 +53,9 @@ Scaled the `15`-frame (`0.58 hr`, `24–46'' hr⁻¹`) MBA shift-and-stack searc
   * **`MBA0019` (`HDU 9 / S21 / sci_0000`):** `71f S/N = 19.43` (`VR = 25.55`, `23.23'' hr⁻¹`, `0.20''` RMS, `5/5` sub-stacks); `45` unseen frames, **`z_cal = 8.19`**, `min_z_lobo_cal = 5.96` (**Gate A `PASS`**, nearest JPL `85.3''`).
   * **`MBA0020` (`HDU 10 / S22 / sci_0000`):** `71f S/N = 20.20` (`VR = 25.38`, `27.31'' hr⁻¹`, `0.20''` RMS, `5/5` sub-stacks); `38` unseen frames, **`z_cal = 8.57`**, `min_z_lobo_cal = 6.50` (**Gate A `PASS`**, nearest JPL `230.9''`).
   * **`MBA0021` (`HDU 10 / S22 / sci_0003`):** `71f S/N = 14.16` (`VR = 25.92`, `23.58'' hr⁻¹`, `0.20''` RMS, `5/5` sub-stacks); `52` unseen frames, **`z_cal = 8.95`**, `min_z_lobo_cal = 6.66` (**Gate A `PASS`**, nearest JPL `123.6''`).
+* **Cross-CCD `5.20 hr` arc extension (`2022-05-26_north`, `HDU 60 / N29`, `56` unseen dark frames `02:21–04:38 UTC`):** Propagating the `2.89 hr` `S27` linear tracks of `MBA0015` and `MBA0016` onto the adjacent `2022-05-26_north` pointing (`215.55°, -11.66°`) blindly recovered both objects on **`HDU 60 / N29`** (`data/linking_20220526_north_hdu60_manifest.csv`), extending each arc from `2.89 hr` (`71` frames) to **`5.20 hr` (`120` valid frames across 2 independent CCDs `S27` + `N29`)**:
+  * **`MBA0015` (`S27 → N29`):** Nominal track `z_raw = 17.69`, **`z_cal = 17.91`** (`N = 470` blank tracks, `sigma_emp = 0.987`); peak within **`0.52''`** at `z_raw = 19.06`, **`z_cal = 19.30`**, `min_z_lobo_cal = 16.90` (**Gate A `PASS`**).
+  * **`MBA0016` (`S27 → N29`):** Nominal track `z_raw = 9.98`, **`z_cal = 10.62`** (`N = 472` blank tracks, `sigma_emp = 0.940`); peak within **`0.52''`** at `z_raw = 10.90`, **`z_cal = 11.60`**, `min_z_lobo_cal = 7.97` (**Gate A `PASS`**).
 
 ### Run B: Cloudy-Night Diagnostic Sequence (`2021-05-07`, $\beta = +2.32^\circ$, `1.86"` FWHM)
 
