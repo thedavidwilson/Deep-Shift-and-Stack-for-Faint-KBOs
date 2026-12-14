@@ -1,0 +1,15 @@
+{
+  "label": "ECLIPTIC-RA80 F115W nrcb1",
+  "n_frames": 17,
+  "span_hr": 2.031,
+  "ecl_lat_deg": -0.468,
+  "n_blank_tracks": 223,
+  "mean_z": -0.61,
+  "std_z": 1.627,
+  "effective_area_arcmin2": 0.58,
+  "solar_elongation_deg": 113.78,
+  "ab_zeropoint_1mjysr": 28.029,
+  "n_sci": 18,
+  "n_null": 31,
+  "status": "FAIL"
+}
