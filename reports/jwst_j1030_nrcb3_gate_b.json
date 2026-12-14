@@ -1,0 +1,15 @@
+{
+  "label": "J1030+0524-Tile-2 F200W nrcb3",
+  "n_frames": 15,
+  "span_hr": 1.973,
+  "ecl_lat_deg": -3.656,
+  "n_blank_tracks": 240,
+  "mean_z": -0.194,
+  "std_z": 1.128,
+  "effective_area_arcmin2": 0.811,
+  "solar_elongation_deg": 92.54,
+  "ab_zeropoint_1mjysr": 28.024,
+  "n_sci": 0,
+  "n_null": 0,
+  "status": "PASS"
+}

@@ -1,0 +1,1 @@
+detector,candidate_id,ra_deg,dec_deg,x0,y0,vx_pix_hr,vy_pix_hr,snr,z_cal,clipped_snr,pos_epoch_frac,n_valid,est_mag_ab
