@@ -35,8 +35,8 @@
       "flagged_phrases": [],
       "em_dashes": 6,
       "sentence_count": 51,
-      "mean_sentence_words": 40.3,
-      "stdev_sentence_words": 28.8,
+      "mean_sentence_words": 40.9,
+      "stdev_sentence_words": 30.3,
       "duplicate_sentences": [],
       "file_path": "README.md"
     },
@@ -65,8 +65,8 @@
       "flagged_phrases": [],
       "em_dashes": 47,
       "sentence_count": 111,
-      "mean_sentence_words": 45.5,
-      "stdev_sentence_words": 50.4,
+      "mean_sentence_words": 46.4,
+      "stdev_sentence_words": 55.4,
       "duplicate_sentences": [],
       "file_path": "docs\\results.md"
     },
