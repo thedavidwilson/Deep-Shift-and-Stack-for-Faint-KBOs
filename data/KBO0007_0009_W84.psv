@@ -1,0 +1,34 @@
+# version=2022
+# observatory
+! mpcCode W84
+# submitter
+! name D. Wilson
+# observers
+! name D. Wilson
+# measurers
+! name D. Wilson
+# telescope
+! design Reflector
+! aperture 4.0
+! detector CCD
+# software
+! astrometry deep-kbo-shift-stack 0.1.0
+# comment
+! line 3 Gate A PASS KBOs (KBO0007-KBO0009) from NOIRLab 2019A-0337 HDU 23-27 (69 frames, 2.81
+! line hr).
+permID |provID |trkSub  |mode|stn|obsTime                |ra         |dec        |rmsRA|rmsDec|astCat|mag  |rmsMag|band|photCat|notes
+       |       |KBO0007 |CCD |W84|2022-05-26T23:47:09.25Z| 215.542505| -13.094088| 0.20|  0.20|Gaia2 |27.22|  0.20|w   |Gaia2  |K
+       |       |KBO0007 |CCD |W84|2022-05-27T00:21:46.50Z| 215.542062| -13.093934| 0.20|  0.20|Gaia2 |27.22|  0.20|w   |Gaia2  |K
+       |       |KBO0007 |CCD |W84|2022-05-27T00:56:26.70Z| 215.541655| -13.093840| 0.20|  0.20|Gaia2 |27.22|  0.20|w   |Gaia2  |K
+       |       |KBO0007 |CCD |W84|2022-05-27T01:31:08.19Z| 215.541255| -13.093696| 0.20|  0.20|Gaia2 |27.22|  0.20|w   |Gaia2  |K
+       |       |KBO0007 |CCD |W84|2022-05-27T02:04:33.38Z| 215.540859| -13.093565| 0.20|  0.20|Gaia2 |27.22|  0.20|w   |Gaia2  |K
+       |       |KBO0008 |CCD |W84|2022-05-26T23:47:09.25Z| 214.055853| -13.254503| 0.20|  0.20|Gaia2 |27.26|  0.20|w   |Gaia2  |K
+       |       |KBO0008 |CCD |W84|2022-05-27T00:21:46.50Z| 214.055554| -13.254366| 0.20|  0.20|Gaia2 |27.26|  0.20|w   |Gaia2  |K
+       |       |KBO0008 |CCD |W84|2022-05-27T00:56:26.70Z| 214.055185| -13.254261| 0.20|  0.20|Gaia2 |27.26|  0.20|w   |Gaia2  |K
+       |       |KBO0008 |CCD |W84|2022-05-27T01:31:08.19Z| 214.054788| -13.254103| 0.20|  0.20|Gaia2 |27.26|  0.20|w   |Gaia2  |K
+       |       |KBO0008 |CCD |W84|2022-05-27T02:04:33.38Z| 214.054401| -13.254007| 0.20|  0.20|Gaia2 |27.26|  0.20|w   |Gaia2  |K
+       |       |KBO0009 |CCD |W84|2022-05-26T23:47:09.25Z| 214.592720| -13.265204| 0.20|  0.20|Gaia2 |27.70|  0.20|w   |Gaia2  |K
+       |       |KBO0009 |CCD |W84|2022-05-27T00:21:46.50Z| 214.592392| -13.265180| 0.20|  0.20|Gaia2 |27.70|  0.20|w   |Gaia2  |K
+       |       |KBO0009 |CCD |W84|2022-05-27T00:56:26.70Z| 214.591939| -13.265057| 0.20|  0.20|Gaia2 |27.70|  0.20|w   |Gaia2  |K
+       |       |KBO0009 |CCD |W84|2022-05-27T01:31:08.19Z| 214.591511| -13.264972| 0.20|  0.20|Gaia2 |27.70|  0.20|w   |Gaia2  |K
+       |       |KBO0009 |CCD |W84|2022-05-27T02:04:33.38Z| 214.591101| -13.264858| 0.20|  0.20|Gaia2 |27.70|  0.20|w   |Gaia2  |K

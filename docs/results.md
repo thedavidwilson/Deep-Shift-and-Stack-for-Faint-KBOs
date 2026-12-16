@@ -127,14 +127,19 @@ Expanded the `20`-frame KBO and `15`-frame MBA searches across `4` more DECam CC
 Expanded the `20`-frame KBO and `15`-frame MBA searches across `4` more DECam CCDs (`HDU 27–30`; `src/run_multiccd_kbo.py` + `src/pipeline.py` `mode="mba"`, `scripts/verify_hdu_batch_gate_ab.py`):
 
 * **KBO & MBA Discovery Search (`HDU 27–30`):** `35` science peaks vs. `21` null-control peaks in the `20`-frame KBO cone (`data/multiccd_kbo_hdu27_30_candidates.csv`), and `75` science peaks vs. `18` null-control peaks in the `15`-frame MBA cone (`17` of `18` null peaks on `HDU 30 / S6`; `data/multiccd_mba_hdu27_30_candidates.csv`).
-* **`69`-Frame Gate A/B & JPL Clearance (`HDU 27–30`):** Full `69`-frame discovery-disjoint verification across all `4` CCDs (`data/hdu27_gate_ab.csv`–`data/hdu30_gate_ab.csv`) and JPL `sb_ident.api` (`V <= 28`) clearance (`data/hdu27_30_gate_a_pass.csv`) rejected the `S6` artifact peaks and confirmed **`1` new Gate A `PASS` KBO** and **`6` new Gate A `PASS` sub-km MBAs** (bringing the verified tally across `29` clean CCDs to **`8` KBOs** and **`51` MBAs**):
-  * `S3 / KBO sci_0000`: `rate = 2.20''/hr`, `z_cal = 6.02`, `min_z_lobo_cal = 3.95`, nearest JPL `(2022 KM14)` at `164.78''` (`0` matches)
-  * `S3 / MBA sci_0000`: `rate = 27.96''/hr`, `z_cal = 11.30`, `min_z_lobo_cal = 9.18`, nearest JPL `(2019 UP146)` at `163.63''`
-  * `S3 / MBA sci_0014`: `rate = 23.96''/hr`, `z_cal = 6.82`, `min_z_lobo_cal = 4.28`, nearest JPL `(2019 UP146)` at `32.32''`
-  * `S5 / MBA sci_0001`: `rate = 23.96''/hr`, `z_cal = 8.33`, `min_z_lobo_cal = 6.60`, nearest JPL `(2019 WD21)` at `250.62''`
-  * `S5 / MBA sci_0003`: `rate = 23.96''/hr`, `z_cal = 5.59`, `min_z_lobo_cal = 4.29`, nearest JPL `(2019 SP246)` at `99.20''`
-  * `S6 / MBA sci_0001`: `rate = 24.02''/hr`, `z_cal = 7.49`, `min_z_lobo_cal = 5.31`, nearest JPL `(2025 AS7)` at `129.48''`
-  * `S6 / MBA sci_0007`: `rate = 30.01''/hr`, `z_cal = 6.38`, `min_z_lobo_cal = 4.17`, nearest JPL `627472 (2008 VM85)` at `296.40''`
+* **`69`-Frame Gate A/B, Packaging & Skydex (`HDU 23–30`):** Full `69`-frame discovery-disjoint verification across `HDU 23–30` (`data/hdu23_gate_ab.csv`–`data/hdu30_gate_ab.csv`), `5`-epoch ADES PSV packaging (`scripts/package_hdu23_30.py`, `data/hdu23_30_packaged_summary.csv`, `figures/hdu23_30_cutouts/*.webp`), and JPL `sb_ident.api` (`V <= 28`) clearance (`data/hdu23_26_gate_a_pass.csv`, `data/hdu27_30_gate_a_pass.csv`) rejected the `S6` artifact peaks and confirmed **`3` new Gate A `PASS` KBOs (`KBO0007`–`KBO0009`)** (`data/KBO0007_0009_W84.psv`, MPC `/submit_psv_test` `2026-12-16T14:31:07.844_0000147a`) and **`9` new Gate A `PASS` sub-km MBAs (`MBA0043`–`MBA0051`)** (`data/MBA_HDU24_30_W84.psv`, MPC `/submit_psv_test` `2026-12-16T14:31:14.325_0000147b`; Skydex [PR #1914](https://github.com/macrogrants/skydex/pull/1914); bringing the verified tally across `29` clean CCDs to **`8` KBOs** and **`51` MBAs**):
+  * **`KBO0007` (`S12 / KBO sci_0000`):** `69f S/N = 12.90`, `rate = 2.32''/hr`, `RMS = (0.039'', 0.042'')`, `z_cal = 7.47`, `min_z_lobo_cal = 5.72`, nearest JPL `233048 (2005 GK49)` at `661.57''`
+  * **`KBO0008` (`S1 / KBO sci_0000`):** `69f S/N = 12.36`, `rate = 2.74''/hr`, `RMS = (0.102'', 0.041'')`, `z_cal = 7.85`, `min_z_lobo_cal = 5.54`, nearest JPL `49270 (1998 UB9)` at `291.36''`
+  * **`KBO0009` (`S3 / KBO sci_0000`):** `69f S/N = 8.41`, `rate = 2.28''/hr`, `RMS = (0.100'', 0.082'')`, `z_cal = 6.02`, `min_z_lobo_cal = 3.95`, nearest JPL `(2022 KM14)` at `164.78''`
+  * **`MBA0043` (`S13 / MBA sci_0000`):** `69f S/N = 9.10`, `rate = 23.88''/hr`, `RMS = (0.116'', 0.060'')`, `z_cal = 6.08`, `min_z_lobo_cal = 4.29`, nearest JPL `(2018 TM81)` at `1012.21''`
+  * **`MBA0044` (`S1 / MBA sci_0004`):** `69f S/N = 8.59`, `rate = 23.90''/hr`, `RMS = (0.101'', 0.053'')`, `z_cal = 7.30`, `min_z_lobo_cal = 5.37`, nearest JPL `40793 (1999 TZ33)` at `180.46''`
+  * **`MBA0045` (`S2 / MBA sci_0000`):** `69f S/N = 10.32`, `rate = 27.94''/hr`, `RMS = (0.126'', 0.038'')`, `z_cal = 9.15`, `min_z_lobo_cal = 7.33`, nearest JPL `(2021 AY8)` at `109.38''`
+  * **`MBA0046` (`S3 / MBA sci_0000`):** `69f S/N = 11.14`, `rate = 28.09''/hr`, `RMS = (0.064'', 0.077'')`, `z_cal = 11.30`, `min_z_lobo_cal = 9.18`, nearest JPL `(2019 UP146)` at `163.63''`
+  * **`MBA0047` (`S3 / MBA sci_0014`):** `69f S/N = 7.21`, `rate = 24.11''/hr`, `RMS = (0.060'', 0.093'')`, `z_cal = 6.82`, `min_z_lobo_cal = 4.28`, nearest JPL `(2019 UP146)` at `32.32''`
+  * **`MBA0048` (`S5 / MBA sci_0001`):** `69f S/N = 9.28`, `rate = 23.80''/hr`, `RMS = (0.127'', 0.017'')`, `z_cal = 8.33`, `min_z_lobo_cal = 6.60`, nearest JPL `(2019 WD21)` at `250.62''`
+  * **`MBA0049` (`S5 / MBA sci_0003`):** `69f S/N = 7.31`, `rate = 23.81''/hr`, `RMS = (0.031'', 0.027'')`, `z_cal = 5.59`, `min_z_lobo_cal = 4.29`, nearest JPL `(2019 SP246)` at `99.20''`
+  * **`MBA0050` (`S6 / MBA sci_0001`):** `69f S/N = 10.46`, `rate = 23.86''/hr`, `RMS = (0.081'', 0.068'')`, `z_cal = 7.49`, `min_z_lobo_cal = 5.31`, nearest JPL `(2025 AS7)` at `129.48''`
+  * **`MBA0051` (`S6 / MBA sci_0007`):** `69f S/N = 8.74`, `rate = 30.06''/hr`, `RMS = (0.106'', 0.093'')`, `z_cal = 6.38`, `min_z_lobo_cal = 4.17`, nearest JPL `627472 (2008 VM85)` at `296.40''`
 
 ### Run B: Cloudy-Night Diagnostic Sequence (`2021-05-07`, $\beta = +2.32^\circ$, `1.86"` FWHM)
 
