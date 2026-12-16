@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+import time
 import warnings
 
 from astropy.coordinates import SkyCoord
@@ -53,19 +54,27 @@ def main() -> None:
         out_dir = Path(f"data/raw/deep_20220527_hdu{hdu}")
         m71_path = Path(f"data/photometric_manifest_hdu{hdu}_71f.csv")
         if not m71_path.exists():
-            fetch_pilot_sequence(
-                out_dir=out_dir,
-                manifest_path=m71_path,
-                max_exposures=75,
-                hdu=hdu,
-                proposal="2019A-0337",
-                caldat_start="2022-05-26",
-                caldat_end="2022-05-26",
-                date_start="2022-05-26T23:30:00Z",
-                date_end="2022-05-27T02:35:00Z",
-                ra_range=(214.5, 215.5),
-                dec_range=(-13.8, -12.8),
-            )
+            for attempt in range(3):
+                try:
+                    fetch_pilot_sequence(
+                        out_dir=out_dir,
+                        manifest_path=m71_path,
+                        max_exposures=75,
+                        hdu=hdu,
+                        proposal="2019A-0337",
+                        caldat_start="2022-05-26",
+                        caldat_end="2022-05-26",
+                        date_start="2022-05-26T23:30:00Z",
+                        date_end="2022-05-27T02:35:00Z",
+                        ra_range=(214.5, 215.5),
+                        dec_range=(-13.8, -12.8),
+                    )
+                    break
+                except Exception as exc:
+                    print(f"[HDU {hdu}] fetch attempt {attempt+1} failed: {exc}", flush=True)
+                    if attempt == 2:
+                        raise
+                    time.sleep(10)
 
         df71 = pd.read_csv(m71_path).sort_values("mjd").reset_index(drop=True)
         df20 = pd.read_csv(f"data/photometric_manifest_hdu{hdu}.csv").sort_values("mjd").reset_index(drop=True)

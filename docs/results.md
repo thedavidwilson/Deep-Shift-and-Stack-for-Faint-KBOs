@@ -122,6 +122,20 @@ Expanded the `20`-frame KBO and `15`-frame MBA searches across `4` more DECam CC
   * `S1 / MBA sci_0004`: `rate = 24.07''/hr`, `z_cal = 7.30`, `min_z_lobo_cal = 5.37`, nearest JPL `40793 (1999 TZ33)` at `180.46''`
   * `S2 / MBA sci_0000`: `rate = 28.04''/hr`, `z_cal = 9.15`, `min_z_lobo_cal = 7.33`, nearest JPL `(2021 AY8)` at `109.38''`
 
+### 4.5 `30`-CCD Scaling (`HDU 27–30`: `S3, S4, S5, S6`, `~0.83 deg²` cumulative)
+
+Expanded the `20`-frame KBO and `15`-frame MBA searches across `4` more DECam CCDs (`HDU 27–30`; `src/run_multiccd_kbo.py` + `src/pipeline.py` `mode="mba"`, `scripts/verify_hdu_batch_gate_ab.py`):
+
+* **KBO & MBA Discovery Search (`HDU 27–30`):** `35` science peaks vs. `21` null-control peaks in the `20`-frame KBO cone (`data/multiccd_kbo_hdu27_30_candidates.csv`), and `75` science peaks vs. `18` null-control peaks in the `15`-frame MBA cone (`17` of `18` null peaks on `HDU 30 / S6`; `data/multiccd_mba_hdu27_30_candidates.csv`).
+* **`69`-Frame Gate A/B & JPL Clearance (`HDU 27–30`):** Full `69`-frame discovery-disjoint verification across all `4` CCDs (`data/hdu27_gate_ab.csv`–`data/hdu30_gate_ab.csv`) and JPL `sb_ident.api` (`V <= 28`) clearance (`data/hdu27_30_gate_a_pass.csv`) rejected the `S6` artifact peaks and confirmed **`1` new Gate A `PASS` KBO** and **`6` new Gate A `PASS` sub-km MBAs** (bringing the verified tally across `29` clean CCDs to **`8` KBOs** and **`51` MBAs**):
+  * `S3 / KBO sci_0000`: `rate = 2.20''/hr`, `z_cal = 6.02`, `min_z_lobo_cal = 3.95`, nearest JPL `(2022 KM14)` at `164.78''` (`0` matches)
+  * `S3 / MBA sci_0000`: `rate = 27.96''/hr`, `z_cal = 11.30`, `min_z_lobo_cal = 9.18`, nearest JPL `(2019 UP146)` at `163.63''`
+  * `S3 / MBA sci_0014`: `rate = 23.96''/hr`, `z_cal = 6.82`, `min_z_lobo_cal = 4.28`, nearest JPL `(2019 UP146)` at `32.32''`
+  * `S5 / MBA sci_0001`: `rate = 23.96''/hr`, `z_cal = 8.33`, `min_z_lobo_cal = 6.60`, nearest JPL `(2019 WD21)` at `250.62''`
+  * `S5 / MBA sci_0003`: `rate = 23.96''/hr`, `z_cal = 5.59`, `min_z_lobo_cal = 4.29`, nearest JPL `(2019 SP246)` at `99.20''`
+  * `S6 / MBA sci_0001`: `rate = 24.02''/hr`, `z_cal = 7.49`, `min_z_lobo_cal = 5.31`, nearest JPL `(2025 AS7)` at `129.48''`
+  * `S6 / MBA sci_0007`: `rate = 30.01''/hr`, `z_cal = 6.38`, `min_z_lobo_cal = 4.17`, nearest JPL `627472 (2008 VM85)` at `296.40''`
+
 ### Run B: Cloudy-Night Diagnostic Sequence (`2021-05-07`, $\beta = +2.32^\circ$, `1.86"` FWHM)
 
 First end-to-end pilot on 20 downloaded 120 s DECam `VR`-band exposures (`RA = 218.95°`, `Dec = -12.81°`, $\beta = +2.32^\circ$, `191 MB` total for `ooi`/`oow`/`ood` HDU 1). One exposure (`c4d_210507_005229`) was dropped automatically for a 1465 px pointing jump, leaving `19` aligned frames (`3000 × 1500` px central crop, `0.79 hr` baseline, median `FWHM = 7.11 px`). Mid-sequence clouds dropped `MAGZERO` from `28.8` to `25.2` and `NaN` in frames 11–19.
