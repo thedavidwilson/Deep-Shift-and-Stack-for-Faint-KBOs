@@ -1,0 +1,29 @@
+# version=2022
+# observatory
+! mpcCode W84
+# submitter
+! name D. Wilson
+# observers
+! name D. Wilson
+# measurers
+! name D. Wilson
+# telescope
+! design Reflector
+! aperture 4.0
+! detector CCD
+# software
+! astrometry deep-kbo-shift-stack 0.1.0
+# comment
+! line 2 Gate A PASS KBOs (KBO0010-KBO0011) from NOIRLab 2019A-0337 HDU 32, 37 (69 frames, 2.81
+! line hr).
+permID |provID |trkSub  |mode|stn|obsTime                |ra         |dec        |rmsRA|rmsDec|astCat|mag  |rmsMag|band|photCat|notes
+       |       |KBO0010 |CCD |W84|2022-05-26T23:47:09.25Z| 213.907820| -13.401353| 0.20|  0.20|Gaia2 |27.23|  0.20|w   |Gaia2  |K
+       |       |KBO0010 |CCD |W84|2022-05-27T00:21:46.50Z| 213.907389| -13.401233| 0.20|  0.20|Gaia2 |27.23|  0.20|w   |Gaia2  |K
+       |       |KBO0010 |CCD |W84|2022-05-27T00:56:26.70Z| 213.906970| -13.401066| 0.20|  0.20|Gaia2 |27.23|  0.20|w   |Gaia2  |K
+       |       |KBO0010 |CCD |W84|2022-05-27T01:31:08.19Z| 213.906587| -13.400957| 0.20|  0.20|Gaia2 |27.23|  0.20|w   |Gaia2  |K
+       |       |KBO0010 |CCD |W84|2022-05-27T02:04:33.38Z| 213.906204| -13.400857| 0.20|  0.20|Gaia2 |27.23|  0.20|w   |Gaia2  |K
+       |       |KBO0011 |CCD |W84|2022-05-26T23:47:09.25Z| 215.711555| -13.394681| 0.20|  0.20|Gaia2 |27.42|  0.20|w   |Gaia2  |K
+       |       |KBO0011 |CCD |W84|2022-05-27T00:21:46.50Z| 215.711133| -13.394665| 0.20|  0.20|Gaia2 |27.42|  0.20|w   |Gaia2  |K
+       |       |KBO0011 |CCD |W84|2022-05-27T00:56:26.70Z| 215.710718| -13.394543| 0.20|  0.20|Gaia2 |27.42|  0.20|w   |Gaia2  |K
+       |       |KBO0011 |CCD |W84|2022-05-27T01:31:08.19Z| 215.710321| -13.394433| 0.20|  0.20|Gaia2 |27.42|  0.20|w   |Gaia2  |K
+       |       |KBO0011 |CCD |W84|2022-05-27T02:04:33.38Z| 215.709921| -13.394327| 0.20|  0.20|Gaia2 |27.42|  0.20|w   |Gaia2  |K
