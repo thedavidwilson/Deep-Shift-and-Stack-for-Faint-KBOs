@@ -1,0 +1,5 @@
+target_single_frame_snr,injected_mag_vr,x0_pix,y0_pix,recovered,recovered_snr,recovered_clipped_snr,proto_path
+1.5,26.327498567859237,1033.0,3043.0,False,,,figures\mba_cutouts_hdu42\real_prototypes\synth_kbo_00_snr1.5.png
+2.0,26.015151726338487,1599.0,741.0,False,,,figures\mba_cutouts_hdu42\real_prototypes\synth_kbo_01_snr2.0.png
+2.5,25.772876693818347,1034.0,235.0,True,9.42544174194336,8.864824295043945,figures\mba_cutouts_hdu42\real_prototypes\synth_kbo_02_snr2.5.png
+3.0,25.574923578699284,1170.0,2319.0,True,10.735804557800293,9.959296226501465,figures\mba_cutouts_hdu42\real_prototypes\synth_kbo_03_snr3.0.png

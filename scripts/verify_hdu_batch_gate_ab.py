@@ -43,8 +43,14 @@ def main() -> None:
 
     warnings.filterwarnings("ignore")
     hdus = args.hdus
-    kbo_all = dedup_spatial(pd.read_csv(f"data/multiccd_kbo_{args.tag}_candidates.csv"))
-    mba_all = dedup_spatial(pd.read_csv(f"data/multiccd_mba_{args.tag}_candidates.csv"))
+    def _safe_read_dedup(p: str) -> pd.DataFrame:
+        try:
+            return dedup_spatial(pd.read_csv(p))
+        except pd.errors.EmptyDataError:
+            return pd.DataFrame()
+
+    kbo_all = _safe_read_dedup(f"data/multiccd_kbo_{args.tag}_candidates.csv")
+    mba_all = _safe_read_dedup(f"data/multiccd_mba_{args.tag}_candidates.csv")
 
     y0, y1, x0, x1 = 200, 3900, 100, 1950
     all_pass = []
@@ -123,9 +129,11 @@ def main() -> None:
         print(f"HDU {hdu} ({ccd_name}) Gate B: KBO sigma={sz_kbo:.3f} (mean={mz_kbo:.3f}), MBA sigma={sz_mba:.3f} (mean={mz_mba:.3f})", flush=True)
 
         gate_rows = []
+        kbo_sub = kbo_all[kbo_all["hdu"] == hdu] if ("hdu" in kbo_all.columns and not kbo_all.empty) else pd.DataFrame()
+        mba_sub = mba_all[mba_all["hdu"] == hdu] if ("hdu" in mba_all.columns and not mba_all.empty) else pd.DataFrame()
         for kind, sub_df, ho_mask, mz, sz in [
-            ("KBO", kbo_all[kbo_all["hdu"] == hdu], ho_kbo, mz_kbo, sz_kbo),
-            ("MBA", mba_all[mba_all["hdu"] == hdu], ho_mba, mz_mba, sz_mba),
+            ("KBO", kbo_sub, ho_kbo, mz_kbo, sz_kbo),
+            ("MBA", mba_sub, ho_mba, mz_mba, sz_mba),
         ]:
             for _, c in sub_df.iterrows():
                 st = _forced_track_stats(

@@ -1,0 +1,2 @@
+candidate_id,ra_deg,dec_deg,est_mag_vr,stamp_path,x0_pix,y0_pix,vx_pix_per_hr,vy_pix_per_hr,snr,clipped_snr,flux,flux_err,n_valid_frames,is_null_control,pos_epoch_frac,median_epoch_snr
+null_0000,214.7156965435124,-13.86497669284584,26.39071876606785,figures\kbo_cutouts_hdu52\null_0000.png,804.0,2947.0,0.3766151087856997,5.687235602481451,7.246757984161377,6.7674760818481445,103.01785278320312,14.215716361999512,25,True,1.0,1.5347720541897885

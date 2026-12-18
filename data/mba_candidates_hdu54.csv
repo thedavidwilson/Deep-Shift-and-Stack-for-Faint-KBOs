@@ -1,0 +1,2 @@
+candidate_id,ra_deg,dec_deg,est_mag_vr,stamp_path,x0_pix,y0_pix,vx_pix_per_hr,vy_pix_per_hr,snr,clipped_snr,flux,flux_err,n_valid_frames,is_null_control,pos_epoch_frac,median_epoch_snr
+sci_0000,215.27639308985724,-13.936337507334239,25.970166023312082,figures\mba_cutouts_hdu54\sci_0000.png,1758.0,1891.0,-23.477997062936993,-88.19797669621084,7.847525596618652,7.15986442565918,151.751708984375,19.337522506713867,14,False,0.9333333333333333,2.244661461693107

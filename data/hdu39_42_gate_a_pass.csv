@@ -1,0 +1,2 @@
+hdu,ccd_name,kind,candidate_id,ra_deg,dec_deg,rate_as_hr,snr_disc,n_valid_ho,z_raw,sigma_emp,z_cal,min_z_lobo_cal,gate_a,nearest_jpl_name,nearest_jpl_sep_arcsec,nearest_jpl_vmag,jpl_matches
+39,N8,MBA,sci_0000,214.2742649437069,-13.587377235941636,26.036834664476196,11.045248985290527,52,4.060560786321302,0.8058273854103429,5.074740480890347,3.1629653114018863,PASS,858471 (2012 XR87),363.01,23.3,0

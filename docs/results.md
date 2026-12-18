@@ -169,6 +169,28 @@ Expanded the `20`-frame KBO and `15`-frame MBA searches across `4` more DECam CC
   * **`MBA0059` (`N7 / MBA sci_0006`):** `69f S/N = 13.18`, `rate = 23.99''/hr`, `RMS = (0.115'', 0.058'')`, `z_cal = 10.88`, `min_z_lobo_cal = 7.98`, nearest JPL `(2022 KS28)` at `90.21''`
   * **`MBA0060` (`N7 / MBA sci_0018`):** `69f S/N = 9.82`, `rate = 23.89''/hr`, `RMS = (0.190'', 0.102'')`, `z_cal = 8.41`, `min_z_lobo_cal = 6.09`, nearest JPL `(2013 GM170)` at `298.36''`
 
+### 4.8 Full `61`-CCD Completion (`HDU 39–61`: `N8–N31`, `~1.69 deg²` cumulative)
+
+Completed the remaining `23` DECam CCDs (`HDU 39–61`) across `6` continuous batches via `scripts/run_batch_and_verify.py` (excluding artifact/null-contaminated `HDU 40 / N9` and `HDU 41 / N10`, leaving `55` clean CCDs across the full `61`-CCD focal plane) with `69`-frame discovery-disjoint Gate A/B verification and JPL `sb_ident.api` (`V <= 28`) clearance (`data/hdu53_56_gate_a_pass.csv`, `data/hdu57_60_gate_a_pass.csv`, `data/hdu39_42_gate_a_pass.csv`, `data/hdu43_46_gate_a_pass.csv`, `data/hdu47_50_gate_a_pass.csv`, `data/hdu51_61_gate_a_pass.csv`), confirming **`7` new Gate A `PASS` KBOs (`KBO0012`–`KBO0018`)** and **`23` new Gate A `PASS` sub-km MBAs (`MBA0061`–`MBA0083`)** (bringing the full `61`-CCD tally across `55` clean CCDs to **`17` KBOs** and **`83` MBAs**, `100` verified objects):
+
+* **New Gate A `PASS` KBOs (`7`):**
+  * **`KBO0012` (`HDU 55 / N24 sci_0000`):** `rate = 2.91''/hr`, `z_cal = 8.49`, `min_z_lobo_cal = 6.55`, nearest JPL `(2017 GJ15)` at `184.98''`
+  * **`KBO0013` (`HDU 59 / N28 sci_0000`):** `rate = 2.91''/hr`, `z_cal = 14.48`, `min_z_lobo_cal = 12.33`, nearest JPL `431500 (2007 TQ113)` at `161.17''`
+  * **`KBO0014` (`HDU 59 / N28 sci_0003`):** `rate = 2.91''/hr`, `z_cal = 8.74`, `min_z_lobo_cal = 7.35`, nearest JPL `(2015 XF441)` at `185.28''`
+  * **`KBO0015` (`HDU 60 / N29 sci_0000`):** `rate = 2.20''/hr`, `z_cal = 6.57`, `min_z_lobo_cal = 4.89`, nearest JPL `463357 (2012 SH22)` at `169.35''`
+  * **`KBO0016` (`HDU 47 / N16 sci_0000`):** `rate = 2.89''/hr`, `z_cal = 5.74`, `min_z_lobo_cal = 4.50`, nearest JPL `836618 (2012 TN193)` at `249.31''`
+  * **`KBO0017` (`HDU 49 / N18 sci_0000`):** `rate = 2.20''/hr`, `z_cal = 9.71`, `min_z_lobo_cal = 7.05`, nearest JPL `189490 (1999 XT217)` at `106.52''`
+  * **`KBO0018` (`HDU 49 / N18 sci_0002`):** `rate = 2.20''/hr`, `z_cal = 9.68`, `min_z_lobo_cal = 7.62`, nearest JPL `(2006 UG96)` at `127.33''`
+* **New Gate A `PASS` Sub-km MBAs (`23`, `MBA0061`–`MBA0083`):**
+  * `HDU 53 / N22`: `MBA0061` (`z_cal = 5.70`)
+  * `HDU 55 / N24`: `MBA0062` (`z_cal = 10.16`)
+  * `HDU 57 / N26`: `MBA0063`–`MBA0064` (`z_cal = 5.45, 8.91`)
+  * `HDU 60 / N29`: `MBA0065`–`MBA0066` (`z_cal = 6.34, 8.61`)
+  * `HDU 39 / N8`: `MBA0067` (`z_cal = 5.07`)
+  * `HDU 43–45 / N12–N14`: `MBA0068`–`MBA0074` (`z_cal = 5.22–8.25`)
+  * `HDU 47–50 / N16–N19`: `MBA0075`–`MBA0080` (`z_cal = 5.07–9.31`)
+  * `HDU 51, 61 / N20, N31`: `MBA0081`–`MBA0083` (`z_cal = 5.10–7.49`)
+
 ### Run B: Cloudy-Night Diagnostic Sequence (`2021-05-07`, $\beta = +2.32^\circ$, `1.86"` FWHM)
 
 First end-to-end pilot on 20 downloaded 120 s DECam `VR`-band exposures (`RA = 218.95°`, `Dec = -12.81°`, $\beta = +2.32^\circ$, `191 MB` total for `ooi`/`oow`/`ood` HDU 1). One exposure (`c4d_210507_005229`) was dropped automatically for a 1465 px pointing jump, leaving `19` aligned frames (`3000 × 1500` px central crop, `0.79 hr` baseline, median `FWHM = 7.11 px`). Mid-sequence clouds dropped `MAGZERO` from `28.8` to `25.2` and `NaN` in frames 11–19.
