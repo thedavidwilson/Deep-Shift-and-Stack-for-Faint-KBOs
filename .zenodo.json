@@ -1,0 +1,29 @@
+{
+  "title": "Deep Shift-and-Stack Search for Faint Kuiper Belt Objects and Sub-Kilometer Main Belt Asteroids in Archival DECam DEEP and JWST NIRCam Exposures",
+  "upload_type": "dataset",
+  "description": "Discovery-disjoint matched-filter shift-and-stack catalogs, ADES PSV astrometry packages, Gate A/B/C verification reports, completeness curves, and cutout figures across all 61 CCDs (55 clean, ~1.69 deg^2) of the 2022-05-26/27 DECam DEEP (NOIRLab 2019A-0337, W84) focal plane (17 KBOs and 83 sub-km MBAs at Z_cal >= 5.0) and JWST NIRCam pilot fields (UNCOVER, Ecliptic-RA80, J1030+0524-Tile-2).",
+  "creators": [
+    {
+      "name": "Wilson, David",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "Kuiper Belt Objects",
+    "Main Belt Asteroids",
+    "Shift-and-Stack",
+    "DECam",
+    "JWST NIRCam",
+    "ADES",
+    "Solar System"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/thedavidwilson/Deep-Shift-and-Stack-for-Faint-KBOs",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

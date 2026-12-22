@@ -1,0 +1,23 @@
+DRAFT: submit via MPC Jira Helpdesk (https://minorplanetcenter.net/mpcops/beta/helpdesk/) or mpc@cfa.harvard.edu (per the 11 Dec 2026 MPC archival policy, SARC review is no longer required).
+
+Subject: Archival W84 (DECam) 2-night KBO submission verification — 2026-12-13T04:43:25.386_0000COxX (KBO0004)
+
+Hello MPC Helpdesk,
+
+I am David Wilson, an independent researcher, following up on a single two-night archival KBO submission from public CTIO DECam (observatory code W84) exposures in NOIRLab program 2019A-0337 (DECam Ecliptic Exploration Project, DEEP):
+
+- Submission ID: 2026-12-13T04:43:25.386_0000COxX
+- Local trkSub: KBO0004
+- ADES PSV file: data/KBO0004_2night_W84.psv (10 epochs, mode=CCD, astCat=Gaia2, photCat=Gaia2, notes=K)
+- Arc: 26.93 hr across two consecutive nights:
+  * Night 1 (2022-05-25 UTC, CCD N24): 3 sub-stack epochs (2022-05-25T23:12:21.91Z to 23:45:47.37Z, mid-exposure UTC), S/N = 9.49
+  * Night 2 (2022-05-26/27 UTC, CCD S25): 7 sub-stack epochs (2022-05-26T23:38:30.80Z to 2022-05-27T02:08:15.90Z, mid-exposure UTC), S/N = 18.67 across 71 unseen frames (Z_cal = 12.48 pre-refinement, 10/10 positive sub-stacks, -1.38 sigma at zero velocity)
+- Measured apparent motion: 2.801 arcsec/hr (VR = 25.54 mag)
+- Known-object check: Zero matches in JPL sb_ident.api (V <= 28; nearest known object > 96 arcsec)
+- Open verification package (Skydex): https://github.com/macrogrants/skydex/pull/1056
+
+All timestamps in the ADES PSV file are UTC mid-exposure times (MJD_mid = MJD_start + EXPTIME / 172800). Please let me know if any additional verification cutouts or FITS metadata are needed for archival ingestion.
+
+Thank you,
+David Wilson
+[email] | https://github.com/thedavidwilson/Deep-Shift-and-Stack-for-Faint-KBOs
