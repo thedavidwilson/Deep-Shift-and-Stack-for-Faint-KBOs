@@ -11,6 +11,7 @@ import astropy.units as u
 from astropy.coordinates import GeocentricTrueEcliptic, SkyCoord
 from astropy.io import fits
 from astropy.wcs import WCS
+import matplotlib.image as mpimg
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as MplPolygon
 import numpy as np
@@ -351,25 +352,59 @@ def build_html(polys: list[dict], dets: pd.DataFrame, out_html: Path) -> None:
       <button onclick="zoomTo([3.7, 3.48], [-30.5, -30.28])">JWST UNCOVER</button>
       <button onclick="zoomTo([80.12, 79.88], [22.7, 22.92])">JWST Ecliptic-RA80</button>
       <button onclick="zoomTo([157.7, 157.5], [5.32, 5.52])">JWST J1030+0524</button>
+      <button id="skyBtn" onclick="toggleSkyPhoto()">Sky Photo: ON</button>
     </div>
   </header>
   <div id="map"></div>
   <script>
     const traces = {json.dumps(traces)};
+    const skyImages = [
+      {{
+        source: 'assets/sky_mellinger_allsky.jpg',
+        xref: 'x', yref: 'y',
+        x: 360.0, y: 90.0,
+        sizex: -360.0, sizey: 180.0,
+        xanchor: 'left', yanchor: 'top',
+        sizing: 'stretch', opacity: 0.85, layer: 'below'
+      }},
+      {{
+        source: 'assets/sky_dss2_may2022.jpg',
+        xref: 'x', yref: 'y',
+        x: 216.5054, y: -11.3425,
+        sizex: -3.4902, sizey: 3.4000,
+        xanchor: 'left', yanchor: 'top',
+        sizing: 'stretch', opacity: 0.90, layer: 'below'
+      }},
+      {{
+        source: 'assets/sky_dss2_aug2022.jpg',
+        xref: 'x', yref: 'y',
+        x: 359.0015, y: -1.1000,
+        sizex: -3.0031, sizey: 3.0000,
+        xanchor: 'left', yanchor: 'top',
+        sizing: 'stretch', opacity: 0.90, layer: 'below'
+      }}
+    ];
+    let skyPhotoOn = true;
     const layout = {{
       paper_bgcolor: '#0b1120',
-      plot_bgcolor: '#0f172a',
+      plot_bgcolor: '#070b14',
       font: {{ color: '#e2e8f0' }},
       margin: {{ l: 55, r: 20, t: 15, b: 50 }},
-      xaxis: {{ title: 'Right Ascension (deg, ICRS)', range: [365, -5], gridcolor: '#1e293b', zeroline: false }},
-      yaxis: {{ title: 'Declination (deg, ICRS)', range: [-40, 35], gridcolor: '#1e293b', zeroline: false }},
+      xaxis: {{ title: 'Right Ascension (deg, ICRS)', range: [365, -5], gridcolor: 'rgba(148, 163, 184, 0.16)', zeroline: false }},
+      yaxis: {{ title: 'Declination (deg, ICRS)', range: [-40, 35], gridcolor: 'rgba(148, 163, 184, 0.16)', zeroline: false }},
       legend: {{ bgcolor: 'rgba(15, 23, 42, 0.85)', bordercolor: '#334155', borderwidth: 1 }},
+      images: skyImages,
       hovermode: 'closest',
       dragmode: 'pan'
     }};
     Plotly.newPlot('map', traces, layout, {{ responsive: true, scrollZoom: true }});
     function zoomTo(raRange, decRange) {{
       Plotly.relayout('map', {{ 'xaxis.range': raRange, 'yaxis.range': decRange }});
+    }}
+    function toggleSkyPhoto() {{
+      skyPhotoOn = !skyPhotoOn;
+      Plotly.relayout('map', {{ 'images': skyPhotoOn ? skyImages : [] }});
+      document.getElementById('skyBtn').textContent = skyPhotoOn ? 'Sky Photo: ON' : 'Sky Photo: OFF';
     }}
   </script>
 </body>
@@ -391,12 +426,22 @@ def build_static_png(polys: list[dict], dets: pd.DataFrame, out_png: Path) -> No
     order = np.argsort(ecl.ra.deg)
 
     for ax in (ax_all, ax_may, ax_aug):
-        ax.set_facecolor("#0f172a")
+        ax.set_facecolor("#070b14")
         ax.tick_params(colors="#cbd5e1", labelsize=9)
         for sp in ax.spines.values():
             sp.set_color("#334155")
-        ax.grid(color="#1e293b", linewidth=0.6)
-        ax.plot(ecl.ra.deg[order], ecl.dec.deg[order], ":", color="#facc15", alpha=0.5, lw=1.2, label="Ecliptic β=0°")
+        ax.grid(color="#94a3b8", alpha=0.18, linewidth=0.6)
+        ax.plot(ecl.ra.deg[order], ecl.dec.deg[order], ":", color="#facc15", alpha=0.65, lw=1.2, label="Ecliptic β=0°", zorder=3)
+
+    mellinger_path = Path("docs/assets/sky_mellinger_allsky.jpg")
+    if mellinger_path.exists():
+        ax_all.imshow(mpimg.imread(mellinger_path), extent=[360.0, 0.0, -90.0, 90.0], aspect="auto", origin="upper", alpha=0.88, zorder=0)
+    dss_may_path = Path("docs/assets/sky_dss2_may2022.jpg")
+    if dss_may_path.exists():
+        ax_may.imshow(mpimg.imread(dss_may_path), extent=[216.5054, 213.0152, -14.7425, -11.3425], aspect="auto", origin="upper", alpha=0.90, zorder=0)
+    dss_aug_path = Path("docs/assets/sky_dss2_aug2022.jpg")
+    if dss_aug_path.exists():
+        ax_aug.imshow(mpimg.imread(dss_aug_path), extent=[359.0015, 355.9985, -4.1000, -1.1000], aspect="auto", origin="upper", alpha=0.90, zorder=0)
 
     camp_col = {
         "DECam 2022-05-26 (61 CCDs)": "#38bdf8",
